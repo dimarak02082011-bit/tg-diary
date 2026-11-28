@@ -1,0 +1,2552 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Личный дневник — TMA</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    /* ==========================================================================
+       1. ДИЗАЙН-ТОКЕНЫ И ТЕМЫ (ТЁМНАЯ ПО УМОЛЧАНИЮ + СВЕТЛАЯ)
+       ========================================================================== */
+    :root,
+    [data-theme="dark"] {
+      --bg: #0E0E11;
+      --surface: #18181D;
+      --surface-2: #222228;
+      --border: #2A2A32;
+      --border-strong: #383844;
+      --text: #F4F4F5;
+      --text-muted: #9CA3AF;
+      --text-dim: #6B7280;
+      --accent: #6366F1;
+      --accent-hover: #4F46E5;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --accent-text: #FFFFFF;
+      --tag-bg: rgba(99, 102, 241, 0.14);
+      --tag-text: #A5B4FC;
+      --mark-bg: rgba(99, 102, 241, 0.42);
+      --mark-text: #FFFFFF;
+      --danger: #EF4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --header-bg: rgba(14, 14, 17, 0.86);
+      --shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="light"] {
+      --bg: #F3F4F6;
+      --surface: #FFFFFF;
+      --surface-2: #F9FAFB;
+      --border: #E5E7EB;
+      --border-strong: #D1D5DB;
+      --text: #111827;
+      --text-muted: #6B7280;
+      --text-dim: #9CA3AF;
+      --accent: #4F46E5;
+      --accent-hover: #4338CA;
+      --accent-soft: rgba(79, 70, 229, 0.11);
+      --accent-text: #FFFFFF;
+      --tag-bg: rgba(79, 70, 229, 0.09);
+      --tag-text: #4F46E5;
+      --mark-bg: rgba(250, 204, 21, 0.5);
+      --mark-text: #111827;
+      --danger: #DC2626;
+      --danger-soft: rgba(220, 38, 38, 0.1);
+      --header-bg: rgba(243, 244, 246, 0.88);
+      --shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.06);
+    }
+
+    /* ==========================================================================
+       2. БАЗОВЫЙ СБРОС И ГАРАНТИЯ ПЕРВОЙ ОТРИСОВКИ БЕЗ БЕЛОГО ЭКРАНА
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      outline: none;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       3. КАРКАС ПРИЛОЖЕНИЯ И ШАПКА
+       ========================================================================== */
+    .app-wrapper {
+      max-width: 520px;
+      min-height: 100vh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg);
+    }
+
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background-color: var(--header-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .app-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .header-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .header-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .counter-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      height: 36px;
+      min-width: 36px;
+      padding: 0 10px;
+      border-radius: 11px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 14px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ==========================================================================
+       4. БЛОК НОВОЙ ЗАПИСИ (COMPOSER CARD)
+       ========================================================================== */
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .composer-card {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .composer-card:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow);
+    }
+
+    .composer-textarea {
+      width: 100%;
+      min-height: 54px;
+      max-height: 180px;
+      resize: none;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text);
+      background: transparent;
+    }
+
+    .composer-textarea::placeholder {
+      color: var(--text-dim);
+    }
+
+    .composer-footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .tags-bar-area {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .tags-strip-wrap {
+      position: relative;
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .horizontal-scroll {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch;
+      user-select: none;
+      cursor: grab;
+    }
+
+    .horizontal-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .horizontal-scroll.is-dragging {
+      cursor: grabbing;
+    }
+
+    .tags-strip {
+      padding: 2px 26px 2px 0;
+      width: 100%;
+    }
+
+    .tags-fade-mask {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 26px;
+      pointer-events: none;
+      background: linear-gradient(to right, transparent, var(--surface) 88%);
+    }
+
+    .tag-chip {
+      flex-shrink: 0;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .tag-chip:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .tag-chip:active {
+      transform: scale(0.95);
+    }
+
+    .tag-chip.is-active {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .add-tag-btn {
+      flex-shrink: 0;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background-color: transparent;
+      border: 1px dashed var(--border-strong);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .add-tag-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Инлайн-форма создания тега */
+    .inline-tag-form {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .inline-tag-input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .inline-tag-prefix {
+      position: absolute;
+      left: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      pointer-events: none;
+    }
+
+    .inline-tag-input {
+      width: 100%;
+      height: 30px;
+      padding: 0 10px 0 22px;
+      border-radius: 10px;
+      background-color: var(--surface-2);
+      border: 1px solid var(--accent);
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .mini-action-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .mini-action-btn:active {
+      transform: scale(0.92);
+    }
+
+    .mini-confirm {
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .mini-cancel {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    /* Сквиркл-кнопка отправки 36x36px */
+    .send-squircle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+    }
+
+    .send-squircle-btn.is-ready {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 4px 12px var(--accent-soft);
+    }
+
+    .send-squircle-btn.is-ready:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .send-squircle-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* ==========================================================================
+       5. ПОЛОСКА АКТИВНОСТИ ЗА 14 ДНЕЙ И ПОИСК
+       ========================================================================== */
+    .activity-card {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 24px;
+    }
+
+    .section-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .filter-reset-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .filter-reset-pill:active {
+      transform: scale(0.95);
+    }
+
+    .days-strip {
+      gap: 6px;
+      padding: 2px 0;
+    }
+
+    .day-pill {
+      flex-shrink: 0;
+      width: 42px;
+      height: 54px;
+      border-radius: 12px;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .day-pill:hover {
+      border-color: var(--border-strong);
+    }
+
+    .day-pill:active {
+      transform: scale(0.95);
+    }
+
+    .day-pill.is-today {
+      border-color: var(--accent);
+    }
+
+    .day-pill.is-selected {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .day-weekday {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      opacity: 0.72;
+    }
+
+    .day-number {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .day-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      margin-top: 1px;
+    }
+
+    .day-pill.is-selected .day-dot {
+      background-color: var(--accent-text);
+    }
+
+    .day-dot-spacer {
+      height: 6px;
+    }
+
+    /* Поле поиска */
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      color: var(--text-dim);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 36px 0 38px;
+      border-radius: 13px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 8px;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear-btn:hover {
+      background-color: var(--surface-2);
+      color: var(--text);
+    }
+
+    .active-filters-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* ==========================================================================
+       6. ЛЕНТА ЗАПИСЕЙ, СГРУППИРОВАННЫХ ПО ДНЯМ
+       ========================================================================== */
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .day-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: fadeSlideIn 0.22s ease-out;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .day-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .day-group-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .day-group-count {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .day-entries-card {
+      padding: 4px 14px;
+    }
+
+    .entry-item {
+      padding: 12px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .entry-item + .entry-item {
+      border-top: 1px solid var(--border);
+    }
+
+    .entry-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .entry-time {
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-dim);
+    }
+
+    .entry-delete-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      color: var(--text-dim);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      line-height: 1;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .entry-delete-btn:hover {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .entry-body {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .inline-tag-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      margin: 0 1px;
+      border-radius: 6px;
+      background-color: var(--tag-bg);
+      color: var(--tag-text);
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .inline-tag-pill:hover {
+      filter: brightness(1.12);
+    }
+
+    .inline-tag-pill:active {
+      transform: scale(0.95);
+    }
+
+    mark {
+      background-color: var(--mark-bg);
+      color: var(--mark-text);
+      padding: 0 3px;
+      border-radius: 4px;
+    }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .empty-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 260px;
+    }
+
+    /* ==========================================================================
+       7. МОДАЛЬНОЕ ОКНО НАСТРОЕК И ЭКРАН БЛОКИРОВКИ ПИН-КОДОМ
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background-color: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 400px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .settings-group {
+      padding: 12px;
+      border-radius: 14px;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .settings-group-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .settings-group-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .pin-setup-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pin-text-input {
+      flex: 1;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      text-align: center;
+    }
+
+    .pin-text-input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      background-color: var(--accent);
+      color: var(--accent-text);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-danger {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background-color: var(--danger-soft);
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease;
+    }
+
+    .btn-danger:active {
+      transform: scale(0.97);
+    }
+
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Полноэкранный PIN-экран */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      gap: 22px;
+    }
+
+    .lock-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lock-info {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .lock-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .lock-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .pin-dots {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .pin-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      background-color: transparent;
+      transition: all 0.15s ease;
+    }
+
+    .pin-dot.is-filled {
+      border-color: var(--accent);
+      background-color: var(--accent);
+      transform: scale(1.1);
+    }
+
+    .pin-dots.is-error {
+      animation: shakePin 0.35s ease;
+    }
+
+    .pin-dots.is-error .pin-dot {
+      border-color: var(--danger);
+      background-color: var(--danger);
+    }
+
+    @keyframes shakePin {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 72px);
+      gap: 12px;
+    }
+
+    .keypad-btn {
+      width: 72px;
+      height: 56px;
+      border-radius: 16px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 20px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.12s ease, transform 0.1s ease;
+    }
+
+    .keypad-btn:hover {
+      background-color: var(--surface-2);
+    }
+
+    .keypad-btn:active {
+      transform: scale(0.92);
+      background-color: var(--accent-soft);
+    }
+
+    .keypad-btn.is-aux {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Всплывающее уведомление (Toast) */
+    .toast-banner {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast-undo-btn {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background-color: var(--accent-soft);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ОСНОВНОЙ КОНТЕЙНЕР ПРИЛОЖЕНИЯ -->
+  <div id="app" class="app-wrapper">
+
+    <!-- ЛИПКАЯ ШАПКА -->
+    <header class="sticky-header">
+      <div class="header-left">
+        <div class="app-logo" aria-hidden="true">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div class="header-title-wrap">
+          <h1 class="header-title">Дневник</h1>
+          <span id="entries-badge" class="counter-badge">0 записей</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Быстрая блокировка (показывается, когда установлен ПИН) -->
+        <button id="quick-lock-btn" type="button" class="icon-btn hidden" title="Заблокировать дневник">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </button>
+
+        <!-- Переключатель темы (Тёмная / Светлая) -->
+        <button id="theme-toggle-btn" type="button" class="icon-btn" title="Переключить тему">
+          <span id="theme-icon"></span>
+          <span id="theme-text">Тёмная</span>
+        </button>
+
+        <!-- Кнопка настроек -->
+        <button id="open-settings-btn" type="button" class="icon-btn" title="Настройки">
+          <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ -->
+    <main class="main-content">
+
+      <!-- 1. КАРТОЧКА НОВОЙ ЗАПИСИ -->
+      <section class="card composer-card" aria-label="Новая запись">
+        <textarea
+          id="composer-textarea"
+          class="composer-textarea"
+          rows="2"
+          placeholder="О чём думаешь? Напиши мысль или добавь #тег..."
+        ></textarea>
+
+        <div class="composer-footer">
+          <div class="tags-bar-area">
+            <!-- Прокручиваемая лента хэштегов -->
+            <div id="tags-strip-wrap" class="tags-strip-wrap">
+              <div id="tags-strip" class="horizontal-scroll tags-strip"></div>
+              <div class="tags-fade-mask"></div>
+            </div>
+
+            <!-- Инлайн-форма добавления нового хэштега -->
+            <div id="inline-tag-form" class="inline-tag-form hidden">
+              <div class="inline-tag-input-wrap">
+                <span class="inline-tag-prefix">#</span>
+                <input
+                  id="new-tag-input"
+                  class="inline-tag-input"
+                  type="text"
+                  maxlength="24"
+                  placeholder="новый_тег"
+                  autocomplete="off"
+                />
+              </div>
+              <button id="confirm-tag-btn" type="button" class="mini-action-btn mini-confirm" title="Добавить тег">✓</button>
+              <button id="cancel-tag-btn" type="button" class="mini-action-btn mini-cancel" title="Отмена">×</button>
+            </div>
+          </div>
+
+          <!-- Компактная сквиркл-кнопка отправки 36x36px -->
+          <button id="send-entry-btn" type="button" class="send-squircle-btn" title="Записать (Ctrl+Enter)">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. ПОЛОСКА АКТИВНОСТИ ЗА 14 ДНЕЙ -->
+      <section class="card activity-card" aria-label="Активность за 14 дней">
+        <div class="section-header-row">
+          <span class="section-label">Последние 14 дней</span>
+          <button id="reset-date-btn" type="button" class="filter-reset-pill hidden">
+            Сбросить дату ×
+          </button>
+        </div>
+        <div id="days-strip" class="horizontal-scroll days-strip"></div>
+      </section>
+
+      <!-- 3. ЖИВОЙ ПОИСК И АКТИВНЫЕ ФИЛЬТРЫ -->
+      <section aria-label="Поиск по записям" style="display: flex; flex-direction: column; gap: 8px;">
+        <div class="search-box">
+          <span class="search-icon">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </span>
+          <input
+            id="search-input"
+            class="search-input"
+            type="text"
+            placeholder="Поиск по словам или #тегам..."
+            autocomplete="off"
+          />
+          <button id="clear-search-btn" type="button" class="search-clear-btn hidden" title="Очистить поиск">×</button>
+        </div>
+
+        <div id="active-tag-filter-row" class="active-filters-row hidden"></div>
+      </section>
+
+      <!-- 4. ЛЕНТА ЗАПИСЕЙ, СГРУППИРОВАННЫХ ПО ДНЯМ -->
+      <section id="entries-feed" class="feed-list" aria-label="Записи дневника"></section>
+
+    </main>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО НАСТРОЕК -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="settings-title" class="modal-title">Настройки</h2>
+        <button id="close-settings-btn" type="button" class="icon-btn" style="height: 32px; min-width: 32px; padding: 0;">×</button>
+      </div>
+
+      <!-- Блок ПИН-кода -->
+      <div class="settings-group">
+        <div class="settings-group-title">Защита ПИН-кодом</div>
+        <div id="pin-status-desc" class="settings-group-desc">Установи 4-значный код для защиты личных записей при входе.</div>
+
+        <!-- Когда ПИН не задан -->
+        <div id="pin-create-controls" class="pin-setup-row">
+          <input
+            id="pin-setup-input"
+            class="pin-text-input"
+            type="password"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            maxlength="4"
+            placeholder="••••"
+          />
+          <button id="save-pin-btn" type="button" class="btn-primary">Установить</button>
+        </div>
+
+        <!-- Когда ПИН уже задан -->
+        <div id="pin-active-controls" class="btn-grid-2 hidden">
+          <button id="lock-now-btn" type="button" class="btn-primary">Заблокировать сейчас</button>
+          <button id="remove-pin-btn" type="button" class="btn-danger">Удалить ПИН</button>
+        </div>
+      </div>
+
+      <!-- Блок экспорта -->
+      <div class="settings-group">
+        <div class="settings-group-title">Резервная копия</div>
+        <div class="settings-group-desc">Выгрузи все записи одним файлом на устройство.</div>
+        <div class="btn-grid-2">
+          <button id="export-txt-btn" type="button" class="btn-secondary">Скачать .TXT</button>
+          <button id="export-json-btn" type="button" class="btn-secondary">Скачать .JSON</button>
+        </div>
+      </div>
+
+      <!-- Сброс демо-данных -->
+      <div class="settings-group">
+        <div class="settings-group-title">Демо-данные</div>
+        <div class="settings-group-desc">Вернуть стартовый набор примеров записей и тегов.</div>
+        <button id="reset-demo-btn" type="button" class="btn-secondary" style="width: 100%;">Сбросить демо-данные</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ПОЛНОЭКРАННЫЙ ЭКРАН БЛОКИРОВКИ ПИН-КОДОМ -->
+  <div id="lock-screen" class="lock-screen hidden" role="dialog" aria-modal="true">
+    <div class="lock-badge">
+      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+      </svg>
+    </div>
+
+    <div class="lock-info">
+      <div class="lock-title">Дневник заблокирован</div>
+      <div id="lock-hint" class="lock-subtitle">Введи 4-значный ПИН-код</div>
+    </div>
+
+    <div id="pin-dots" class="pin-dots">
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+    </div>
+
+    <div id="pin-keypad" class="keypad-grid">
+      <button type="button" class="keypad-btn" data-key="1">1</button>
+      <button type="button" class="keypad-btn" data-key="2">2</button>
+      <button type="button" class="keypad-btn" data-key="3">3</button>
+      <button type="button" class="keypad-btn" data-key="4">4</button>
+      <button type="button" class="keypad-btn" data-key="5">5</button>
+      <button type="button" class="keypad-btn" data-key="6">6</button>
+      <button type="button" class="keypad-btn" data-key="7">7</button>
+      <button type="button" class="keypad-btn" data-key="8">8</button>
+      <button type="button" class="keypad-btn" data-key="9">9</button>
+      <button type="button" class="keypad-btn is-aux" data-key="clear">Сброс</button>
+      <button type="button" class="keypad-btn" data-key="0">0</button>
+      <button type="button" class="keypad-btn is-aux" data-key="back">⌫</button>
+    </div>
+  </div>
+
+  <!-- ВСПЛЫВАЮЩЕЕ УВЕДОМЛЕНИЕ -->
+  <div id="toast-banner" class="toast-banner hidden">
+    <span id="toast-message"></span>
+    <button id="toast-undo-btn" type="button" class="toast-undo-btn hidden">Отменить</button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ========================================================================
+      // 1. ХРАНИЛИЩЕ TELEGRAM CLOUDSTORAGE С ФОЛБЭКОМ НА LOCALSTORAGE
+      // ========================================================================
+      const META_KEY = 'diary_meta';
+      const ENTRY_KEY_PREFIX = 'e_';
+      const MAX_KEY_BYTES = 4096;
+      const CLOUD_TIMEOUT_MS = 4000;
+      const memoryFallback = {};
+
+      function getUtf8ByteLength(str) {
+        if (typeof TextEncoder !== 'undefined') {
+          return new TextEncoder().encode(str).length;
+        }
+        return unescape(encodeURIComponent(str)).length;
+      }
+
+      function getTgApp() {
+        try {
+          return window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function isTelegramMiniApp() {
+        const tg = getTgApp();
+        if (!tg) return false;
+        return Boolean(tg.initData) || (Boolean(tg.platform) && tg.platform !== 'unknown');
+      }
+
+      function hasCloudStorage() {
+        const tg = getTgApp();
+        if (!tg || !tg.CloudStorage || !isTelegramMiniApp()) return false;
+        if (typeof tg.isVersionAtLeast === 'function' && !tg.isVersionAtLeast('6.9')) {
+          return false;
+        }
+        return true;
+      }
+
+      const LocalStorageAdapter = {
+        async getKeys() {
+          const keys = new Set(
+            Object.keys(memoryFallback).filter((k) => k === META_KEY || k.startsWith(ENTRY_KEY_PREFIX))
+          );
+          try {
+            if (typeof window !== 'undefined' && window.localStorage) {
+              for (let i = 0; i < window.localStorage.length; i++) {
+                const k = window.localStorage.key(i);
+                if (k && (k === META_KEY || k.startsWith(ENTRY_KEY_PREFIX))) {
+                  keys.add(k);
+                }
+              }
+            }
+          } catch (e) {
+            // Игнорируем SecurityError в изолированном iframe
+          }
+          return Array.from(keys);
+        },
+
+        async getItems(keys) {
+          const result = {};
+          if (!keys || keys.length === 0) return result;
+          keys.forEach((key) => {
+            let val = null;
+            try {
+              if (typeof window !== 'undefined' && window.localStorage) {
+                val = window.localStorage.getItem(key);
+              }
+            } catch (e) {}
+            if (val === null && Object.prototype.hasOwnProperty.call(memoryFallback, key)) {
+              val = memoryFallback[key];
+            }
+            if (val !== null) {
+              result[key] = val;
+            }
+          });
+          return result;
+        },
+
+        async setItem(key, value) {
+          const strVal = String(value);
+          memoryFallback[key] = strVal;
+          try {
+            if (typeof window !== 'undefined' && window.localStorage) {
+              window.localStorage.setItem(key, strVal);
+            }
+          } catch (e) {
+            // Работаем через memoryFallback без падения скрипта
+          }
+        },
+
+        async removeItem(key) {
+          delete memoryFallback[key];
+          try {
+            if (typeof window !== 'undefined' && window.localStorage) {
+              window.localStorage.removeItem(key);
+            }
+          } catch (e) {}
+        }
+      };
+
+      function callCloudMethod(executor) {
+        return new Promise((resolve, reject) => {
+          let settled = false;
+          const timer = setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            reject(new Error('CloudStorage timeout'));
+          }, CLOUD_TIMEOUT_MS);
+
+          try {
+            executor((err, res) => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              if (err) {
+                reject(err instanceof Error ? err : new Error(String(err)));
+              } else {
+                resolve(res);
+              }
+            });
+          } catch (e) {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timer);
+              reject(e);
+            }
+          }
+        });
+      }
+
+      const DiaryStorage = {
+        async getKeys() {
+          if (hasCloudStorage()) {
+            try {
+              const cloud = getTgApp().CloudStorage;
+              const keys = await callCloudMethod((cb) => cloud.getKeys(cb));
+              return Array.isArray(keys) ? keys : [];
+            } catch (e) {}
+          }
+          return LocalStorageAdapter.getKeys();
+        },
+
+        async getItems(keys) {
+          if (!keys || keys.length === 0) return {};
+          if (hasCloudStorage()) {
+            try {
+              const cloud = getTgApp().CloudStorage;
+              const result = {};
+              const chunkSize = 100;
+              for (let i = 0; i < keys.length; i += chunkSize) {
+                const chunk = keys.slice(i, i + chunkSize);
+                const part = await callCloudMethod((cb) => cloud.getItems(chunk, cb));
+                if (part && typeof part === 'object') {
+                  Object.assign(result, part);
+                }
+              }
+              return result;
+            } catch (e) {}
+          }
+          return LocalStorageAdapter.getItems(keys);
+        },
+
+        async setItem(key, value) {
+          const strVal = String(value);
+          if (getUtf8ByteLength(strVal) > MAX_KEY_BYTES) {
+            throw new Error(`Value for "${key}" exceeds ${MAX_KEY_BYTES} bytes`);
+          }
+          if (hasCloudStorage()) {
+            try {
+              const cloud = getTgApp().CloudStorage;
+              await callCloudMethod((cb) => cloud.setItem(key, strVal, cb));
+              return true;
+            } catch (e) {}
+          }
+          await LocalStorageAdapter.setItem(key, strVal);
+          return true;
+        },
+
+        async removeItem(key) {
+          if (hasCloudStorage()) {
+            try {
+              const cloud = getTgApp().CloudStorage;
+              await callCloudMethod((cb) => cloud.removeItem(key, cb));
+              return true;
+            } catch (e) {}
+          }
+          await LocalStorageAdapter.removeItem(key);
+          return true;
+        }
+      };
+
+      // ========================================================================
+      // 2. ИНТЕГРАЦИЯ TELEGRAM WEBAPP API И HAPTIC FEEDBACK
+      // ========================================================================
+      function triggerHaptic(type) {
+        try {
+          const haptic = window.Telegram?.WebApp?.HapticFeedback;
+          if (!haptic) return;
+          if (type === 'success' || type === 'error' || type === 'warning') {
+            haptic.notificationOccurred?.(type);
+          } else {
+            haptic.impactOccurred?.('light');
+          }
+        } catch (e) {}
+      }
+
+      // ========================================================================
+      // 3. КОНСТАНТЫ И ДЕМО-ДАННЫЕ
+      // ========================================================================
+
+      const DEFAULT_TAGS = ['#мысли', '#идеи', '#учёба', '#проект', '#спорт'];
+      const WEEKDAYS_SHORT = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+      const MONTHS_GENITIVE = [
+        'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+        'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+      ];
+
+      function createInitialDemoEntries() {
+        const now = new Date();
+        const atDaysAgo = (daysAgo, hours, minutes) => {
+          const d = new Date(now);
+          d.setDate(d.getDate() - daysAgo);
+          d.setHours(hours, minutes, 0, 0);
+          return d.toISOString();
+        };
+
+        return [
+          {
+            id: 'demo-today-1',
+            text: 'Запустил обновлённый интерфейс дневника: теперь ничто не отвлекает от текста, а нужный #тег можно добавить в одно касание или создать свой прямо в строке ввода. #проект #идеи',
+            createdAt: atDaysAgo(0, 18, 40)
+          },
+          {
+            id: 'demo-yesterday-1',
+            text: 'После вечерней тренировки голова ощутимо чище. Зафиксировал план задач на неделю и отложил телефон за час до сна. #спорт #мысли',
+            createdAt: atDaysAgo(1, 21, 15)
+          },
+          {
+            id: 'demo-2days-1',
+            text: 'Разобрал конспекты по архитектуре веб-приложений и выписал пару идей для следующего пет-проекта в Telegram Mini Apps. #учёба #проект',
+            createdAt: atDaysAgo(2, 16, 20)
+          }
+        ];
+      }
+
+      // ========================================================================
+      // 4. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+      // ========================================================================
+      const state = {
+        entries: [],
+        tags: [...DEFAULT_TAGS],
+        theme: 'dark',
+        pin: null,
+        pinBuffer: '',
+        selectedDate: null,   // 'YYYY-MM-DD'
+        selectedTag: null,    // '#идеи'
+        searchQuery: '',
+        lastDeletedEntry: null,
+        toastTimer: null
+      };
+
+      // ========================================================================
+      // 5. УТИЛИТЫ ДАТ, ТЕГОВ И БЕЗОПАСНОГО РЕНДЕРА ТЕКСТА
+      // ========================================================================
+      function getDateKey(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function formatTimeHHMM(isoString) {
+        const d = new Date(isoString);
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${hh}:${mm}`;
+      }
+
+      function formatDayGroupTitle(dateKey) {
+        const today = new Date();
+        const yesterday = new Date();
+        yesterday.setDate(today.getDate() - 1);
+
+        if (dateKey === getDateKey(today)) return 'Сегодня';
+        if (dateKey === getDateKey(yesterday)) return 'Вчера';
+
+        const parts = dateKey.split('-').map(Number);
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
+        const base = `${d.getDate()} ${MONTHS_GENITIVE[d.getMonth()]}`;
+        return d.getFullYear() !== today.getFullYear() ? `${base} ${d.getFullYear()}` : base;
+      }
+
+      function pluralizeEntries(count) {
+        const mod10 = count % 10;
+        const mod100 = count % 100;
+        if (mod10 === 1 && mod100 !== 11) return `${count} запись`;
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${count} записи`;
+        return `${count} записей`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function escapeRegex(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+
+      function normalizeTag(raw) {
+        const cleaned = String(raw || '')
+          .trim()
+          .replace(/^#+/, '')
+          .replace(/[^а-яА-ЯёЁa-zA-Z0-9_]/g, '');
+        return cleaned ? '#' + cleaned.toLowerCase() : '';
+      }
+
+      function extractTagsFromText(text) {
+        const regex = /(?:^|[\s.,!?;:()\[\]{}"'«»])(#[а-яА-ЯёЁa-zA-Z0-9_]+)(?=$|[\s.,!?;:()\[\]{}"'«»])/g;
+        const found = [];
+        let match;
+        while ((match = regex.exec(text)) !== null) {
+          const normalized = match[1].toLowerCase();
+          if (!found.includes(normalized)) found.push(normalized);
+        }
+        return found;
+      }
+
+      function hasTagInText(text, tag) {
+        return extractTagsFromText(text).includes(tag.toLowerCase());
+      }
+
+      function toggleTagInText(text, tag) {
+        if (hasTagInText(text, tag)) {
+          const rx = new RegExp(
+            `(^|[\\s.,!?;:()\\[\\]{}"'«»])${escapeRegex(tag)}(?=$|[\\s.,!?;:()\\[\\]{}"'«»])`,
+            'gi'
+          );
+          return text
+            .replace(rx, '$1')
+            .replace(/[ \t]{2,}/g, ' ')
+            .replace(/^\s+/, '');
+        }
+        const needsSpace = text.length > 0 && !/[\s\n]$/.test(text);
+        return text + (needsSpace ? ' ' : '') + tag + ' ';
+      }
+
+      function highlightSearchMatches(escapedText, query) {
+        const q = query.trim();
+        if (!q) return escapedText;
+        const rx = new RegExp(`(${escapeRegex(escapeHtml(q))})`, 'gi');
+        return escapedText.replace(rx, '<mark>$1</mark>');
+      }
+
+      function renderFormattedEntryBody(rawText, searchQuery) {
+        const tokenRegex = /(#[а-яА-ЯёЁa-zA-Z0-9_]+)/g;
+        const parts = rawText.split(tokenRegex);
+
+        return parts.map((part) => {
+          if (/^#[а-яА-ЯёЁa-zA-Z0-9_]+$/.test(part)) {
+            const lowerTag = part.toLowerCase();
+            const highlighted = highlightSearchMatches(escapeHtml(part), searchQuery);
+            return `<button type="button" class="inline-tag-pill" data-filter-tag="${escapeHtml(lowerTag)}">${highlighted}</button>`;
+          }
+          return highlightSearchMatches(escapeHtml(part), searchQuery);
+        }).join('');
+      }
+
+      // ========================================================================
+      // 6. УПРАВЛЕНИЕ ТЕМОЙ (ТЁМНАЯ / СВЕТЛАЯ)
+      // ========================================================================
+      function applyTheme(theme) {
+        state.theme = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', state.theme);
+
+        const iconEl = document.getElementById('theme-icon');
+        const textEl = document.getElementById('theme-text');
+
+        if (state.theme === 'dark') {
+          iconEl.innerHTML = `
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>`;
+          textEl.textContent = 'Тёмная';
+        } else {
+          iconEl.innerHTML = `
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>`;
+          textEl.textContent = 'Светлая';
+        }
+
+        try {
+          const tgColor = state.theme === 'dark' ? '#0e0e11' : '#f3f4f6';
+          const tg = getTgApp();
+          tg?.setHeaderColor?.(tgColor);
+          tg?.setBackgroundColor?.(tgColor);
+        } catch (e) {}
+      }
+
+      // ========================================================================
+      // 7. ГОРИЗОНТАЛЬНЫЙ СКРОЛЛ КОЛЁСИКОМ И ПЕРЕТАСКИВАНИЕМ МЫШЬЮ
+      // ========================================================================
+      function enableMouseHorizontalScroll(container) {
+        if (!container) return;
+
+        container.addEventListener('wheel', (e) => {
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            e.preventDefault();
+            container.scrollLeft += e.deltaY;
+          }
+        }, { passive: false });
+
+        let isPointerDown = false;
+        let startX = 0;
+        let initialScrollLeft = 0;
+        let hasDragged = false;
+
+        container.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          isPointerDown = true;
+          hasDragged = false;
+          startX = e.pageX;
+          initialScrollLeft = container.scrollLeft;
+          container.classList.add('is-dragging');
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!isPointerDown) return;
+          const dx = e.pageX - startX;
+          if (Math.abs(dx) > 5) {
+            hasDragged = true;
+          }
+          if (hasDragged) {
+            e.preventDefault();
+            container.scrollLeft = initialScrollLeft - dx;
+          }
+        });
+
+        window.addEventListener('mouseup', () => {
+          if (!isPointerDown) return;
+          isPointerDown = false;
+          container.classList.remove('is-dragging');
+          if (hasDragged) {
+            container.dataset.dragBlocked = '1';
+            setTimeout(() => {
+              delete container.dataset.dragBlocked;
+            }, 60);
+          }
+        });
+      }
+
+      // ========================================================================
+      // 8. УВЕДОМЛЕНИЯ (TOAST) И ЭКСПОРТ ФАЙЛОВ
+      // ========================================================================
+      function showToast(message, withUndo) {
+        const banner = document.getElementById('toast-banner');
+        const msgEl = document.getElementById('toast-message');
+        const undoBtn = document.getElementById('toast-undo-btn');
+
+        msgEl.textContent = message;
+        if (withUndo) {
+          undoBtn.classList.remove('hidden');
+        } else {
+          undoBtn.classList.add('hidden');
+        }
+
+        banner.classList.remove('hidden');
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => {
+          banner.classList.add('hidden');
+        }, withUndo ? 4500 : 2500);
+      }
+
+      function downloadBlobFile(content, filename, mimeType) {
+        try {
+          const blob = new Blob([content], { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          triggerHaptic('success');
+          showToast(`Файл ${filename} сформирован`);
+        } catch (e) {
+          triggerHaptic('error');
+          showToast('Не удалось скачать файл в этом окне');
+        }
+      }
+
+      // ========================================================================
+      // 9. РЕНДЕРИНГ ИНТЕРФЕЙСА И СОХРАНЕНИЕ ДАННЫХ
+      // ========================================================================
+      function buildMetaPayload() {
+        const meta = {
+          theme: state.theme,
+          tags: [...state.tags],
+          pin: state.pin
+        };
+        let json = JSON.stringify(meta);
+        while (getUtf8ByteLength(json) > MAX_KEY_BYTES && meta.tags.length > 0) {
+          meta.tags.pop();
+          json = JSON.stringify(meta);
+        }
+        return json;
+      }
+
+      function saveMeta() {
+        return DiaryStorage.setItem(META_KEY, buildMetaPayload()).catch(() => {});
+      }
+
+      function saveEntry(entry) {
+        return DiaryStorage.setItem(ENTRY_KEY_PREFIX + entry.id, JSON.stringify(entry));
+      }
+
+      function removeEntry(entryId) {
+        return DiaryStorage.removeItem(ENTRY_KEY_PREFIX + entryId).catch(() => {});
+      }
+
+      function registerNewTags(tagList) {
+        let updated = false;
+        tagList.forEach((raw) => {
+          const norm = normalizeTag(raw);
+          if (norm && !state.tags.includes(norm)) {
+            state.tags.push(norm);
+            updated = true;
+          }
+        });
+        if (updated) saveMeta();
+      }
+
+      function updateSendButton() {
+        const textarea = document.getElementById('composer-textarea');
+        const btn = document.getElementById('send-entry-btn');
+        if (textarea.value.trim().length > 0) {
+          btn.classList.add('is-ready');
+        } else {
+          btn.classList.remove('is-ready');
+        }
+      }
+
+      function autoResizeTextarea(el) {
+        el.style.height = 'auto';
+        el.style.height = Math.min(el.scrollHeight, 180) + 'px';
+      }
+
+      function renderComposerTags() {
+        const strip = document.getElementById('tags-strip');
+        const currentText = document.getElementById('composer-textarea').value;
+
+        let html = `<button id="open-inline-tag-btn" type="button" class="add-tag-btn">+ Тег</button>`;
+
+        state.tags.forEach((tag) => {
+          const active = hasTagInText(currentText, tag);
+          html += `<button type="button" class="tag-chip ${active ? 'is-active' : ''}" data-composer-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`;
+        });
+
+        strip.innerHTML = html;
+      }
+
+      function renderDaysStrip() {
+        const strip = document.getElementById('days-strip');
+        const resetBtn = document.getElementById('reset-date-btn');
+
+        if (state.selectedDate) {
+          resetBtn.classList.remove('hidden');
+        } else {
+          resetBtn.classList.add('hidden');
+        }
+
+        const datesWithEntries = new Set(
+          state.entries.map((entry) => getDateKey(new Date(entry.createdAt)))
+        );
+
+        const today = new Date();
+        const todayKey = getDateKey(today);
+        let html = '';
+
+        for (let i = 0; i < 14; i++) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - i);
+          const key = getDateKey(d);
+          const weekday = WEEKDAYS_SHORT[d.getDay()];
+          const dayNum = d.getDate();
+          const hasEntries = datesWithEntries.has(key);
+          const isToday = key === todayKey;
+          const isSelected = state.selectedDate === key;
+
+          const classes = ['day-pill'];
+          if (isToday) classes.push('is-today');
+          if (isSelected) classes.push('is-selected');
+
+          html += `
+            <button type="button" class="${classes.join(' ')}" data-select-date="${key}">
+              <span class="day-weekday">${weekday}</span>
+              <span class="day-number">${dayNum}</span>
+              ${hasEntries ? '<span class="day-dot"></span>' : '<span class="day-dot-spacer"></span>'}
+            </button>
+          `;
+        }
+
+        strip.innerHTML = html;
+      }
+
+      function renderActiveTagFilterRow() {
+        const row = document.getElementById('active-tag-filter-row');
+        if (!state.selectedTag) {
+          row.classList.add('hidden');
+          row.innerHTML = '';
+          return;
+        }
+
+        row.classList.remove('hidden');
+        row.innerHTML = `
+          <button type="button" id="clear-tag-filter-btn" class="filter-reset-pill">
+            Фильтр: ${escapeHtml(state.selectedTag)} ×
+          </button>
+        `;
+      }
+
+      function renderFeed() {
+        const feed = document.getElementById('entries-feed');
+        const query = state.searchQuery.trim().toLowerCase();
+
+        const filtered = state.entries.filter((entry) => {
+          if (state.selectedDate && getDateKey(new Date(entry.createdAt)) !== state.selectedDate) {
+            return false;
+          }
+          if (state.selectedTag && !hasTagInText(entry.text, state.selectedTag)) {
+            return false;
+          }
+          if (query && !entry.text.toLowerCase().includes(query)) {
+            return false;
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          const hasFilters = Boolean(state.selectedDate || state.selectedTag || query);
+          feed.innerHTML = `
+            <div class="card empty-state">
+              <div class="empty-icon">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </div>
+              <div class="empty-title">${hasFilters ? 'Ничего не найдено' : 'Записей пока нет'}</div>
+              <div class="empty-desc">
+                ${hasFilters
+                  ? 'Попробуй изменить поисковый запрос или сбросить выбранный фильтр.'
+                  : 'Напиши первую мысль в карточке сверху — она появится в ленте.'}
+              </div>
+              ${hasFilters ? '<button type="button" id="empty-reset-filters-btn" class="btn-primary" style="margin-top: 4px;">Сбросить фильтры</button>' : ''}
+            </div>
+          `;
+          return;
+        }
+
+        const sorted = [...filtered].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        const groups = new Map();
+
+        sorted.forEach((entry) => {
+          const key = getDateKey(new Date(entry.createdAt));
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(entry);
+        });
+
+        let html = '';
+        groups.forEach((dayEntries, dateKey) => {
+          const dayTitle = formatDayGroupTitle(dateKey);
+          const countLabel = dayEntries.length > 1 ? pluralizeEntries(dayEntries.length) : '';
+
+          const entriesHtml = dayEntries.map((entry) => `
+            <article class="entry-item">
+              <div class="entry-meta">
+                <span class="entry-time">${formatTimeHHMM(entry.createdAt)}</span>
+                <button type="button" class="entry-delete-btn" data-delete-entry="${escapeHtml(entry.id)}" title="Удалить запись">×</button>
+              </div>
+              <div class="entry-body">${renderFormattedEntryBody(entry.text, state.searchQuery)}</div>
+            </article>
+          `).join('');
+
+          html += `
+            <div class="day-group">
+              <div class="day-group-header">
+                <span class="day-group-title">${escapeHtml(dayTitle)}</span>
+                ${countLabel ? `<span class="day-group-count">${countLabel}</span>` : ''}
+              </div>
+              <div class="card day-entries-card">
+                ${entriesHtml}
+              </div>
+            </div>
+          `;
+        });
+
+        feed.innerHTML = html;
+      }
+
+      function renderAll() {
+        document.getElementById('entries-badge').textContent = pluralizeEntries(state.entries.length);
+        updateSendButton();
+        renderComposerTags();
+        renderDaysStrip();
+        renderActiveTagFilterRow();
+        renderFeed();
+      }
+
+      // ========================================================================
+      // 10. ЛОГИКА СОЗДАНИЯ ЗАПИСИ И НОВОГО ХЭШТЕГА
+      // ========================================================================
+      function submitNewEntry() {
+        const textarea = document.getElementById('composer-textarea');
+        const text = textarea.value.trim();
+        if (!text) {
+          triggerHaptic('error');
+          textarea.focus();
+          return;
+        }
+
+        const newEntry = {
+          id: 'entry-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          text,
+          createdAt: new Date().toISOString()
+        };
+
+        if (getUtf8ByteLength(JSON.stringify(newEntry)) > MAX_KEY_BYTES) {
+          triggerHaptic('error');
+          showToast('Запись слишком длинная (лимит 4096 байт)');
+          return;
+        }
+
+        const extractedTags = extractTagsFromText(text);
+        if (extractedTags.length > 0) {
+          registerNewTags(extractedTags);
+        }
+
+        state.entries.unshift(newEntry);
+
+        textarea.value = '';
+        autoResizeTextarea(textarea);
+
+        const todayKey = getDateKey(new Date());
+        if (state.selectedDate && state.selectedDate !== todayKey) {
+          state.selectedDate = null;
+        }
+
+        saveEntry(newEntry).catch(() => {});
+        renderAll();
+        triggerHaptic('light');
+        showToast('Запись сохранена', false);
+      }
+
+      function openInlineTagInput() {
+        document.getElementById('tags-strip-wrap').classList.add('hidden');
+        const form = document.getElementById('inline-tag-form');
+        const input = document.getElementById('new-tag-input');
+        form.classList.remove('hidden');
+        input.value = '';
+        input.focus();
+        triggerHaptic('light');
+      }
+
+      function closeInlineTagInput() {
+        document.getElementById('inline-tag-form').classList.add('hidden');
+        document.getElementById('tags-strip-wrap').classList.remove('hidden');
+      }
+
+      function confirmNewTag() {
+        const input = document.getElementById('new-tag-input');
+        const normalized = normalizeTag(input.value);
+        if (!normalized) {
+          triggerHaptic('error');
+          input.focus();
+          return;
+        }
+
+        registerNewTags([normalized]);
+        closeInlineTagInput();
+
+        const textarea = document.getElementById('composer-textarea');
+        if (!hasTagInText(textarea.value, normalized)) {
+          textarea.value = toggleTagInText(textarea.value, normalized);
+          autoResizeTextarea(textarea);
+        }
+
+        renderComposerTags();
+        updateSendButton();
+        triggerHaptic('success');
+
+        const strip = document.getElementById('tags-strip');
+        strip.scrollLeft = strip.scrollWidth;
+        textarea.focus();
+      }
+
+      // ========================================================================
+      // 11. ПИН-КОД И НАСТРОЙКИ
+      // ========================================================================
+      function syncPinSettingsUI() {
+        const createBox = document.getElementById('pin-create-controls');
+        const activeBox = document.getElementById('pin-active-controls');
+        const desc = document.getElementById('pin-status-desc');
+        const headerLockBtn = document.getElementById('quick-lock-btn');
+
+        if (state.pin) {
+          createBox.classList.add('hidden');
+          activeBox.classList.remove('hidden');
+          headerLockBtn.classList.remove('hidden');
+          desc.textContent = 'ПИН-код установлен. Можно заблокировать экран в любой момент.';
+        } else {
+          createBox.classList.remove('hidden');
+          activeBox.classList.add('hidden');
+          headerLockBtn.classList.add('hidden');
+          desc.textContent = 'Установи 4-значный код для защиты личных записей при входе.';
+        }
+      }
+
+      function updateLockDots(isError) {
+        const dotsWrap = document.getElementById('pin-dots');
+        const dots = dotsWrap.querySelectorAll('.pin-dot');
+        dots.forEach((dot, idx) => {
+          dot.classList.toggle('is-filled', idx < state.pinBuffer.length);
+        });
+
+        if (isError) {
+          dotsWrap.classList.remove('is-error');
+          void dotsWrap.offsetWidth;
+          dotsWrap.classList.add('is-error');
+        } else {
+          dotsWrap.classList.remove('is-error');
+        }
+      }
+
+      function lockJournal() {
+        if (!state.pin) return;
+        state.pinBuffer = '';
+        updateLockDots(false);
+        document.getElementById('lock-hint').textContent = 'Введи 4-значный ПИН-код';
+        document.getElementById('settings-modal').classList.add('hidden');
+        document.getElementById('lock-screen').classList.remove('hidden');
+        triggerHaptic('light');
+      }
+
+      function handlePinDigit(digit) {
+        if (state.pinBuffer.length >= 4) return;
+        state.pinBuffer += digit;
+        updateLockDots(false);
+        triggerHaptic('light');
+
+        if (state.pinBuffer.length === 4) {
+          if (state.pinBuffer === state.pin) {
+            setTimeout(() => {
+              document.getElementById('lock-screen').classList.add('hidden');
+              state.pinBuffer = '';
+              updateLockDots(false);
+              triggerHaptic('success');
+            }, 120);
+          } else {
+            triggerHaptic('error');
+            document.getElementById('lock-hint').textContent = 'Неверный код, попробуй снова';
+            updateLockDots(true);
+            setTimeout(() => {
+              state.pinBuffer = '';
+              updateLockDots(false);
+            }, 420);
+          }
+        }
+      }
+
+      // ========================================================================
+      // 12. ПРИВЯЗКА СОБЫТИЙ И ИНИЦИАЛИЗАЦИЯ
+      // ========================================================================
+      function bindEvents() {
+        const tagsStrip = document.getElementById('tags-strip');
+        const daysStrip = document.getElementById('days-strip');
+        enableMouseHorizontalScroll(tagsStrip);
+        enableMouseHorizontalScroll(daysStrip);
+
+        // Переключение темы
+        document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+          const next = state.theme === 'dark' ? 'light' : 'dark';
+          applyTheme(next);
+          saveMeta();
+          triggerHaptic('light');
+        });
+
+        // Поле ввода записи
+        const textarea = document.getElementById('composer-textarea');
+        textarea.addEventListener('input', () => {
+          autoResizeTextarea(textarea);
+          updateSendButton();
+          renderComposerTags();
+        });
+
+        textarea.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            submitNewEntry();
+          }
+        });
+
+        document.getElementById('send-entry-btn').addEventListener('click', submitNewEntry);
+
+        // Инлайн-создание тега
+        const newTagInput = document.getElementById('new-tag-input');
+        document.getElementById('confirm-tag-btn').addEventListener('click', confirmNewTag);
+        document.getElementById('cancel-tag-btn').addEventListener('click', () => {
+          closeInlineTagInput();
+          textarea.focus();
+        });
+
+        newTagInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            confirmNewTag();
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            closeInlineTagInput();
+            textarea.focus();
+          }
+        });
+
+        // Поиск
+        const searchInput = document.getElementById('search-input');
+        const clearSearchBtn = document.getElementById('clear-search-btn');
+
+        searchInput.addEventListener('input', () => {
+          state.searchQuery = searchInput.value;
+          clearSearchBtn.classList.toggle('hidden', state.searchQuery.length === 0);
+          renderFeed();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+          state.searchQuery = '';
+          searchInput.value = '';
+          clearSearchBtn.classList.add('hidden');
+          renderFeed();
+          triggerHaptic('light');
+        });
+
+        // Сброс даты
+        document.getElementById('reset-date-btn').addEventListener('click', () => {
+          state.selectedDate = null;
+          renderDaysStrip();
+          renderFeed();
+          triggerHaptic('light');
+        });
+
+        // Делегирование кликов в основном приложении
+        document.getElementById('app').addEventListener('click', (e) => {
+          // Кнопка "+ Тег"
+          if (e.target.closest('#open-inline-tag-btn')) {
+            if (tagsStrip.dataset.dragBlocked) return;
+            openInlineTagInput();
+            return;
+          }
+
+          // Клик по чипу тега в композере
+          const composerTagBtn = e.target.closest('[data-composer-tag]');
+          if (composerTagBtn) {
+            if (tagsStrip.dataset.dragBlocked) return;
+            const tag = composerTagBtn.getAttribute('data-composer-tag');
+            textarea.value = toggleTagInText(textarea.value, tag);
+            autoResizeTextarea(textarea);
+            updateSendButton();
+            renderComposerTags();
+            triggerHaptic('light');
+            textarea.focus();
+            return;
+          }
+
+          // Клик по дню в 14-дневной полоске
+          const dayBtn = e.target.closest('[data-select-date]');
+          if (dayBtn) {
+            if (daysStrip.dataset.dragBlocked) return;
+            const clickedKey = dayBtn.getAttribute('data-select-date');
+            state.selectedDate = state.selectedDate === clickedKey ? null : clickedKey;
+            renderDaysStrip();
+            renderFeed();
+            triggerHaptic('light');
+            return;
+          }
+
+          // Клик по #тегу внутри текста записи
+          const inlineTagBtn = e.target.closest('[data-filter-tag]');
+          if (inlineTagBtn) {
+            const tag = inlineTagBtn.getAttribute('data-filter-tag');
+            state.selectedTag = state.selectedTag === tag ? null : tag;
+            renderActiveTagFilterRow();
+            renderFeed();
+            triggerHaptic('light');
+            return;
+          }
+
+          // Сброс активного фильтра тега
+          if (e.target.closest('#clear-tag-filter-btn')) {
+            state.selectedTag = null;
+            renderActiveTagFilterRow();
+            renderFeed();
+            triggerHaptic('light');
+            return;
+          }
+
+          // Сброс всех фильтров из пустого экрана
+          if (e.target.closest('#empty-reset-filters-btn')) {
+            state.selectedDate = null;
+            state.selectedTag = null;
+            state.searchQuery = '';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            renderAll();
+            triggerHaptic('light');
+            return;
+          }
+
+          // Удаление записи (с возможностью отмены через Toast)
+          const delBtn = e.target.closest('[data-delete-entry]');
+          if (delBtn) {
+            const id = delBtn.getAttribute('data-delete-entry');
+            const idx = state.entries.findIndex((item) => item.id === id);
+            if (idx !== -1) {
+              state.lastDeletedEntry = { entry: state.entries[idx], index: idx };
+              state.entries.splice(idx, 1);
+              removeEntry(id);
+              renderAll();
+              triggerHaptic('light');
+              showToast('Запись удалена', true);
+            }
+          }
+        });
+
+        // Отмена удаления записи (Undo)
+        document.getElementById('toast-undo-btn').addEventListener('click', () => {
+          if (!state.lastDeletedEntry) return;
+          const { entry, index } = state.lastDeletedEntry;
+          state.entries.splice(Math.min(index, state.entries.length), 0, entry);
+          state.lastDeletedEntry = null;
+          saveEntry(entry).catch(() => {});
+          renderAll();
+          document.getElementById('toast-banner').classList.add('hidden');
+          triggerHaptic('success');
+        });
+
+        // Настройки: открытие / закрытие
+        const settingsModal = document.getElementById('settings-modal');
+        document.getElementById('open-settings-btn').addEventListener('click', () => {
+          syncPinSettingsUI();
+          settingsModal.classList.remove('hidden');
+          triggerHaptic('light');
+        });
+
+        document.getElementById('close-settings-btn').addEventListener('click', () => {
+          settingsModal.classList.add('hidden');
+        });
+
+        settingsModal.addEventListener('click', (e) => {
+          if (e.target === settingsModal) {
+            settingsModal.classList.add('hidden');
+          }
+        });
+
+        // ПИН-код в настройках
+        const pinSetupInput = document.getElementById('pin-setup-input');
+        pinSetupInput.addEventListener('input', () => {
+          pinSetupInput.value = pinSetupInput.value.replace(/\D/g, '').slice(0, 4);
+        });
+
+        document.getElementById('save-pin-btn').addEventListener('click', () => {
+          const val = pinSetupInput.value.trim();
+          if (!/^\d{4}$/.test(val)) {
+            triggerHaptic('error');
+            showToast('Введи ровно 4 цифры');
+            pinSetupInput.focus();
+            return;
+          }
+          state.pin = val;
+          saveMeta();
+          pinSetupInput.value = '';
+          syncPinSettingsUI();
+          triggerHaptic('success');
+          showToast('ПИН-код установлен');
+        });
+
+        document.getElementById('lock-now-btn').addEventListener('click', lockJournal);
+        document.getElementById('quick-lock-btn').addEventListener('click', lockJournal);
+
+        document.getElementById('remove-pin-btn').addEventListener('click', () => {
+          state.pin = null;
+          saveMeta();
+          syncPinSettingsUI();
+          triggerHaptic('light');
+          showToast('ПИН-код удалён');
+        });
+
+        // Клавиатура разблокировки ПИН-кода
+        document.getElementById('pin-keypad').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-key]');
+          if (!btn) return;
+          const key = btn.getAttribute('data-key');
+          if (key === 'clear') {
+            state.pinBuffer = '';
+            updateLockDots(false);
+            triggerHaptic('light');
+          } else if (key === 'back') {
+            state.pinBuffer = state.pinBuffer.slice(0, -1);
+            updateLockDots(false);
+            triggerHaptic('light');
+          } else {
+            handlePinDigit(key);
+          }
+        });
+
+        window.addEventListener('keydown', (e) => {
+          const lockScreen = document.getElementById('lock-screen');
+          if (lockScreen.classList.contains('hidden')) return;
+          if (/^\d$/.test(e.key)) {
+            handlePinDigit(e.key);
+          } else if (e.key === 'Backspace') {
+            state.pinBuffer = state.pinBuffer.slice(0, -1);
+            updateLockDots(false);
+          }
+        });
+
+        // Экспорт .TXT и .JSON
+        document.getElementById('export-txt-btn').addEventListener('click', () => {
+          const sorted = [...state.entries].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+          const lines = sorted.map((entry) => {
+            const d = new Date(entry.createdAt);
+            const dateStr = d.toLocaleDateString('ru-RU');
+            return `[${dateStr} ${formatTimeHHMM(entry.createdAt)}]\n${entry.text}`;
+          });
+          downloadBlobFile(lines.join('\n\n---\n\n'), `diary_${getDateKey(new Date())}.txt`, 'text/plain;charset=utf-8');
+        });
+
+        document.getElementById('export-json-btn').addEventListener('click', () => {
+          const payload = JSON.stringify({
+            exportedAt: new Date().toISOString(),
+            tags: state.tags,
+            entries: state.entries
+          }, null, 2);
+          downloadBlobFile(payload, `diary_${getDateKey(new Date())}.json`, 'application/json;charset=utf-8');
+        });
+
+        // Сброс демо-данных
+        document.getElementById('reset-demo-btn').addEventListener('click', async () => {
+          const oldIds = state.entries.map((item) => item.id);
+          state.entries = createInitialDemoEntries();
+          state.tags = [...DEFAULT_TAGS];
+          state.selectedDate = null;
+          state.selectedTag = null;
+          state.searchQuery = '';
+          searchInput.value = '';
+          clearSearchBtn.classList.add('hidden');
+          renderAll();
+          settingsModal.classList.add('hidden');
+          triggerHaptic('success');
+          showToast('Демо-данные восстановлены');
+          await Promise.all([
+            ...oldIds.map((id) => removeEntry(id)),
+            saveMeta(),
+            ...state.entries.map((entry) => saveEntry(entry).catch(() => {}))
+          ]);
+        });
+      }
+
+      async function init() {
+        try {
+          window.Telegram?.WebApp?.ready?.();
+          window.Telegram?.WebApp?.expand?.();
+        } catch (e) {}
+
+        applyTheme('dark');
+        bindEvents();
+
+        try {
+          const allKeys = await DiaryStorage.getKeys();
+          const hasMeta = allKeys.includes(META_KEY);
+          const entryKeys = allKeys.filter((k) => k.startsWith(ENTRY_KEY_PREFIX));
+          const keysToFetch = [];
+          if (hasMeta) keysToFetch.push(META_KEY);
+          keysToFetch.push(...entryKeys);
+
+          if (keysToFetch.length === 0) {
+            if (isTelegramMiniApp()) {
+              state.entries = [];
+            } else {
+              state.entries = createInitialDemoEntries();
+              await Promise.all([
+                saveMeta(),
+                ...state.entries.map((entry) => saveEntry(entry).catch(() => {}))
+              ]);
+            }
+          } else {
+            const items = await DiaryStorage.getItems(keysToFetch);
+
+            if (hasMeta && items[META_KEY]) {
+              try {
+                const meta = JSON.parse(items[META_KEY]);
+                if (meta && typeof meta === 'object') {
+                  if (meta.theme === 'light' || meta.theme === 'dark') {
+                    state.theme = meta.theme;
+                  }
+                  if (Array.isArray(meta.tags) && meta.tags.length > 0) {
+                    state.tags = meta.tags;
+                  }
+                  if (typeof meta.pin === 'string' && /^\d{4}$/.test(meta.pin)) {
+                    state.pin = meta.pin;
+                  }
+                }
+              } catch (e) {}
+            }
+
+            const loadedEntries = [];
+            entryKeys.forEach((key) => {
+              const raw = items[key];
+              if (!raw) return;
+              try {
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.id && typeof parsed.text === 'string' && parsed.createdAt) {
+                  loadedEntries.push(parsed);
+                }
+              } catch (e) {}
+            });
+
+            loadedEntries.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            state.entries = loadedEntries;
+          }
+        } catch (e) {
+          state.entries = isTelegramMiniApp() ? [] : createInitialDemoEntries();
+        }
+
+        applyTheme(state.theme);
+        syncPinSettingsUI();
+        if (state.pin) {
+          lockJournal();
+        }
+        renderAll();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
