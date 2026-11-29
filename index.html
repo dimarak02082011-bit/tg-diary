@@ -1519,13 +1519,53 @@
       // ========================================================================
       const META_KEY = 'diary_meta';
       const ONBOARDING_KEY = 'diary_onboarding_done';
-      const ENTRY_KEY_PREFIX = 'e_';
+      const CHUNK_KEY_PREFIX = 'diary_chunk_';
+      const CHUNK_MAX_BYTES = 3500;
+      const MAX_CLOUD_KEYS = 1024;
+      const MAX_CHUNK_KEYS = 1020;
       const MAX_KEY_BYTES = 4096;
       const CLOUD_TIMEOUT_MS = 4000;
+      const LEGACY_ENTRY_KEY_PREFIX = 'e_';
+      const LEGACY_KEYS = {
+        ENTRIES: 'tma_journal_entries_v3',
+        TAGS: 'tma_journal_tags_v3',
+        THEME: 'tma_journal_theme_v3'
+      };
       const memoryFallback = {};
 
       function isKnownStorageKey(key) {
-        return key === META_KEY || key === ONBOARDING_KEY || key.startsWith(ENTRY_KEY_PREFIX);
+        return (
+          key === META_KEY ||
+          key === ONBOARDING_KEY ||
+          key.startsWith(CHUNK_KEY_PREFIX) ||
+          key.startsWith(LEGACY_ENTRY_KEY_PREFIX) ||
+          key === LEGACY_KEYS.ENTRIES ||
+          key === LEGACY_KEYS.TAGS ||
+          key === LEGACY_KEYS.THEME
+        );
+      }
+
+      function splitStringByUtf8Bytes(str, maxBytes) {
+        if (!str) return [''];
+        const chunks = [];
+        let current = '';
+        let currentBytes = 0;
+
+        for (const ch of str) {
+          const chBytes = getUtf8ByteLength(ch);
+          if (currentBytes + chBytes > maxBytes && current.length > 0) {
+            chunks.push(current);
+            current = ch;
+            currentBytes = chBytes;
+          } else {
+            current += ch;
+            currentBytes += chBytes;
+          }
+        }
+        if (current.length > 0) {
+          chunks.push(current);
+        }
+        return chunks;
       }
 
       function getUtf8ByteLength(str) {
@@ -1778,6 +1818,7 @@
         calendarYear: initialNow.getFullYear(),
         calendarMonth: initialNow.getMonth(),
         onboardingStep: 0,
+        savedChunkCount: 0,
         lastDeletedEntry: null,
         toastTimer: null
       };
@@ -2039,7 +2080,8 @@
       function buildMetaPayload() {
         const meta = {
           theme: state.theme,
-          tags: [...state.tags]
+          tags: [...state.tags],
+          chunksCount: state.savedChunkCount
         };
         let json = JSON.stringify(meta);
         while (getUtf8ByteLength(json) > MAX_KEY_BYTES && meta.tags.length > 0) {
@@ -2053,12 +2095,43 @@
         return DiaryStorage.setItem(META_KEY, buildMetaPayload()).catch(() => {});
       }
 
-      function saveEntry(entry) {
-        return DiaryStorage.setItem(ENTRY_KEY_PREFIX + entry.id, JSON.stringify(entry));
-      }
+      let entriesWriteChain = Promise.resolve();
 
-      function removeEntry(entryId) {
-        return DiaryStorage.removeItem(ENTRY_KEY_PREFIX + entryId).catch(() => {});
+      function saveEntries() {
+        const snapshot = state.entries.map((entry) => ({ ...entry }));
+        entriesWriteChain = entriesWriteChain
+          .catch(() => {})
+          .then(async () => {
+            const serialized = JSON.stringify(snapshot);
+            const chunks = splitStringByUtf8Bytes(serialized, CHUNK_MAX_BYTES);
+
+            if (chunks.length > MAX_CHUNK_KEYS) {
+              showToast(`Превышен лимит хранилища (${MAX_CLOUD_KEYS} ключей)`);
+              throw new Error('CloudStorage key limit exceeded');
+            }
+
+            const batchSize = 20;
+            for (let i = 0; i < chunks.length; i += batchSize) {
+              const batch = [];
+              for (let j = i; j < Math.min(i + batchSize, chunks.length); j++) {
+                batch.push(DiaryStorage.setItem(CHUNK_KEY_PREFIX + j, chunks[j]));
+              }
+              await Promise.all(batch);
+            }
+
+            const prevCount = state.savedChunkCount;
+            state.savedChunkCount = chunks.length;
+            await saveMeta();
+
+            const staleKeys = [];
+            for (let k = chunks.length; k < prevCount; k++) {
+              staleKeys.push(CHUNK_KEY_PREFIX + k);
+            }
+            if (staleKeys.length > 0) {
+              await Promise.all(staleKeys.map((key) => DiaryStorage.removeItem(key).catch(() => {})));
+            }
+          });
+        return entriesWriteChain;
       }
 
       function registerNewTags(tagList) {
@@ -2424,12 +2497,6 @@
           createdAt: new Date().toISOString()
         };
 
-        if (getUtf8ByteLength(JSON.stringify(newEntry)) > MAX_KEY_BYTES) {
-          triggerHaptic('error');
-          showToast('Запись слишком длинная (лимит 4096 байт)');
-          return;
-        }
-
         const extractedTags = extractTagsFromText(text);
         if (extractedTags.length > 0) {
           registerNewTags(extractedTags);
@@ -2445,7 +2512,7 @@
           state.selectedDate = null;
         }
 
-        saveEntry(newEntry).catch(() => {});
+        saveEntries().catch(() => {});
         renderAll();
         triggerHaptic('light');
         showToast('Запись сохранена', false);
@@ -2648,7 +2715,7 @@
             if (idx !== -1) {
               state.lastDeletedEntry = { entry: state.entries[idx], index: idx };
               state.entries.splice(idx, 1);
-              removeEntry(id);
+              saveEntries().catch(() => {});
               renderAll();
               triggerHaptic('light');
               showToast('Запись удалена', true);
@@ -2662,7 +2729,7 @@
           const { entry, index } = state.lastDeletedEntry;
           state.entries.splice(Math.min(index, state.entries.length), 0, entry);
           state.lastDeletedEntry = null;
-          saveEntry(entry).catch(() => {});
+          saveEntries().catch(() => {});
           renderAll();
           document.getElementById('toast-banner').classList.add('hidden');
           triggerHaptic('success');
@@ -2831,16 +2898,26 @@
 
         // Полный сброс всех записей с подтверждением
         async function performResetAllData() {
+          await entriesWriteChain.catch(() => {});
+
           const [cloudKeys, localKeys] = await Promise.all([
             DiaryStorage.getKeys().catch(() => []),
             LocalStorageAdapter.getKeys().catch(() => [])
           ]);
-          const entryKeysToDelete = new Set(
-            [...cloudKeys, ...localKeys].filter((k) => k.startsWith(ENTRY_KEY_PREFIX))
+          const keysToDelete = new Set(
+            [...cloudKeys, ...localKeys].filter((k) =>
+              k.startsWith(CHUNK_KEY_PREFIX) ||
+              k.startsWith(LEGACY_ENTRY_KEY_PREFIX) ||
+              k === LEGACY_KEYS.ENTRIES
+            )
           );
-          state.entries.forEach((item) => entryKeysToDelete.add(ENTRY_KEY_PREFIX + item.id));
+          for (let i = 0; i < state.savedChunkCount; i++) {
+            keysToDelete.add(CHUNK_KEY_PREFIX + i);
+          }
+          state.entries.forEach((item) => keysToDelete.add(LEGACY_ENTRY_KEY_PREFIX + item.id));
 
           state.entries = [];
+          state.savedChunkCount = 0;
           state.selectedDate = null;
           state.selectedTag = null;
           state.searchQuery = '';
@@ -2857,8 +2934,9 @@
           showToast('Все записи удалены');
 
           await Promise.all([
-            ...[...entryKeysToDelete].map((key) => DiaryStorage.removeItem(key).catch(() => {})),
-            ...[...entryKeysToDelete].map((key) => LocalStorageAdapter.removeItem(key).catch(() => {}))
+            ...[...keysToDelete].map((key) => DiaryStorage.removeItem(key).catch(() => {})),
+            ...[...keysToDelete].map((key) => LocalStorageAdapter.removeItem(key).catch(() => {})),
+            saveMeta()
           ]);
         }
 
@@ -2895,6 +2973,11 @@
         });
       }
 
+      function getChunkIndex(key) {
+        const match = /^diary_chunk_(\d+)$/.exec(key);
+        return match ? Number(match[1]) : -1;
+      }
+
       async function init() {
         try {
           window.Telegram?.WebApp?.ready?.();
@@ -2918,11 +3001,20 @@
 
           const hasMeta = allKeys.includes(META_KEY);
           const hasOnboardingKey = allKeys.includes(ONBOARDING_KEY);
-          const entryKeys = allKeys.filter((k) => k.startsWith(ENTRY_KEY_PREFIX));
+          const chunkKeys = allKeys
+            .filter((k) => getChunkIndex(k) >= 0)
+            .sort((a, b) => getChunkIndex(a) - getChunkIndex(b));
+          const legacyEntryKeys = allKeys.filter((k) => k.startsWith(LEGACY_ENTRY_KEY_PREFIX));
+          const legacyGlobalKeys = [
+            LEGACY_KEYS.ENTRIES,
+            LEGACY_KEYS.TAGS,
+            LEGACY_KEYS.THEME
+          ].filter((k) => allKeys.includes(k));
+
           const keysToFetch = [];
           if (hasMeta) keysToFetch.push(META_KEY);
           if (hasOnboardingKey) keysToFetch.push(ONBOARDING_KEY);
-          keysToFetch.push(...entryKeys);
+          keysToFetch.push(...chunkKeys, ...legacyEntryKeys, ...legacyGlobalKeys);
 
           if (keysToFetch.length === 0) {
             state.entries = [];
@@ -2933,6 +3025,7 @@
               onboardingDone = true;
             }
 
+            let metaChunksCount = null;
             if (hasMeta && items[META_KEY]) {
               try {
                 const meta = JSON.parse(items[META_KEY]);
@@ -2943,24 +3036,97 @@
                   if (Array.isArray(meta.tags) && meta.tags.length > 0) {
                     state.tags = meta.tags;
                   }
+                  if (Number.isInteger(meta.chunksCount) && meta.chunksCount >= 0) {
+                    metaChunksCount = meta.chunksCount;
+                  }
+                }
+              } catch (e) {}
+            } else {
+              if (items[LEGACY_KEYS.THEME] === 'light' || items[LEGACY_KEYS.THEME] === 'dark') {
+                state.theme = items[LEGACY_KEYS.THEME];
+              }
+              if (items[LEGACY_KEYS.TAGS]) {
+                try {
+                  const parsedLegacyTags = JSON.parse(items[LEGACY_KEYS.TAGS]);
+                  if (Array.isArray(parsedLegacyTags) && parsedLegacyTags.length > 0) {
+                    state.tags = parsedLegacyTags;
+                  }
+                } catch (e) {}
+              }
+            }
+
+            const mergedById = new Map();
+            const addValidEntry = (item) => {
+              if (item && item.id && typeof item.text === 'string' && item.createdAt && !mergedById.has(item.id)) {
+                mergedById.set(item.id, item);
+              }
+            };
+
+            // 1. Чтение чанкованных записей diary_chunk_0, diary_chunk_1, ...
+            let activeChunkKeys = chunkKeys;
+            if (metaChunksCount !== null) {
+              const expected = [];
+              let allExpectedPresent = true;
+              for (let i = 0; i < metaChunksCount; i++) {
+                const k = CHUNK_KEY_PREFIX + i;
+                if (typeof items[k] !== 'string') {
+                  allExpectedPresent = false;
+                  break;
+                }
+                expected.push(k);
+              }
+              if (allExpectedPresent) {
+                activeChunkKeys = expected;
+              }
+            }
+
+            if (activeChunkKeys.length > 0) {
+              state.savedChunkCount = activeChunkKeys.length;
+              const joinedChunks = activeChunkKeys.map((k) => items[k] || '').join('');
+              if (joinedChunks) {
+                try {
+                  const parsedChunkEntries = JSON.parse(joinedChunks);
+                  if (Array.isArray(parsedChunkEntries)) {
+                    parsedChunkEntries.forEach(addValidEntry);
+                  }
+                } catch (e) {}
+              }
+            }
+
+            // 2. Обратная совместимость: чтение старых ключей e_<id>
+            legacyEntryKeys.forEach((key) => {
+              const raw = items[key];
+              if (!raw) return;
+              try {
+                addValidEntry(JSON.parse(raw));
+              } catch (e) {}
+            });
+
+            // 3. Обратная совместимость: чтение legacy-ключа tma_journal_entries_v3
+            if (items[LEGACY_KEYS.ENTRIES]) {
+              try {
+                const parsedLegacy = JSON.parse(items[LEGACY_KEYS.ENTRIES]);
+                if (Array.isArray(parsedLegacy)) {
+                  parsedLegacy.forEach(addValidEntry);
                 }
               } catch (e) {}
             }
 
-            const loadedEntries = [];
-            entryKeys.forEach((key) => {
-              const raw = items[key];
-              if (!raw) return;
-              try {
-                const parsed = JSON.parse(raw);
-                if (parsed && parsed.id && typeof parsed.text === 'string' && parsed.createdAt) {
-                  loadedEntries.push(parsed);
-                }
-              } catch (e) {}
-            });
-
+            const loadedEntries = Array.from(mergedById.values());
             loadedEntries.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
             state.entries = loadedEntries;
+
+            // Автоматическая миграция старого формата в чанки diary_chunk_*
+            const keysToMigrate = [...legacyEntryKeys, ...legacyGlobalKeys];
+            if (keysToMigrate.length > 0) {
+              try {
+                await saveEntries();
+                await Promise.all([
+                  ...keysToMigrate.map((k) => DiaryStorage.removeItem(k).catch(() => {})),
+                  ...keysToMigrate.map((k) => LocalStorageAdapter.removeItem(k).catch(() => {}))
+                ]);
+              } catch (e) {}
+            }
           }
         } catch (e) {
           state.entries = [];
