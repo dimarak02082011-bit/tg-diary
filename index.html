@@ -31,6 +31,9 @@
       --danger-soft: rgba(239, 68, 68, 0.14);
       --header-bg: rgba(14, 14, 17, 0.86);
       --shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
+      --cal-act-1: rgba(99, 102, 241, 0.12);
+      --cal-act-2: rgba(99, 102, 241, 0.24);
+      --cal-act-3: rgba(99, 102, 241, 0.38);
     }
 
     [data-theme="light"] {
@@ -54,6 +57,9 @@
       --danger-soft: rgba(220, 38, 38, 0.1);
       --header-bg: rgba(243, 244, 246, 0.88);
       --shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.06);
+      --cal-act-1: rgba(79, 70, 229, 0.09);
+      --cal-act-2: rgba(79, 70, 229, 0.18);
+      --cal-act-3: rgba(79, 70, 229, 0.28);
     }
 
     /* ==========================================================================
@@ -471,6 +477,22 @@
       color: var(--text-muted);
     }
 
+    .section-label-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 0;
+      transition: color 0.15s ease, transform 0.1s ease;
+    }
+
+    .section-label-btn:hover {
+      color: var(--text);
+    }
+
+    .section-label-btn:active {
+      transform: scale(0.97);
+    }
+
     .filter-reset-pill {
       font-size: 11.5px;
       font-weight: 600;
@@ -883,6 +905,225 @@
       gap: 8px;
     }
 
+    /* ==========================================================================
+       8. МЕСЯЧНЫЙ КАЛЕНДАРЬ (BOTTOM SHEET)
+       ========================================================================== */
+    .bottom-sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background-color: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .bottom-sheet-panel {
+      width: 100%;
+      max-width: 520px;
+      box-sizing: border-box;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 22px 22px 0 0;
+      padding: 10px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-x: hidden;
+      animation: sheetSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes sheetSlideUp {
+      from { transform: translateY(100%); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background-color: var(--border-strong);
+      margin: 0 auto 2px;
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .cal-month-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .cal-nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .cal-today-btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 9px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .cal-today-btn:active {
+      transform: scale(0.95);
+    }
+
+    .cal-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+
+    .cal-icon-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .cal-icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .cal-weekdays,
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .cal-weekday {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      padding: 2px 0;
+    }
+
+    .cal-day-empty {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 44px;
+    }
+
+    .cal-day-cell {
+      width: 100%;
+      min-width: 0;
+      aspect-ratio: 1 / 1;
+      max-height: 44px;
+      box-sizing: border-box;
+      border-radius: 11px;
+      background-color: var(--surface-2);
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .cal-day-cell:hover {
+      border-color: var(--border-strong);
+    }
+
+    .cal-day-cell:active {
+      transform: scale(0.94);
+    }
+
+    .cal-day-cell.has-entries-1 {
+      background-color: var(--cal-act-1);
+    }
+
+    .cal-day-cell.has-entries-2 {
+      background-color: var(--cal-act-2);
+    }
+
+    .cal-day-cell.has-entries-3 {
+      background-color: var(--cal-act-3);
+    }
+
+    .cal-day-cell.is-today {
+      border-color: var(--accent);
+    }
+
+    .cal-day-cell.is-selected {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .cal-day-num {
+      line-height: 1;
+    }
+
+    .cal-day-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background-color: var(--accent);
+    }
+
+    .cal-day-cell.is-selected .cal-day-dot {
+      background-color: var(--accent-text);
+    }
+
+    .cal-day-dot-spacer {
+      height: 4px;
+    }
+
+    .cal-footer {
+      display: flex;
+      padding-top: 2px;
+    }
+
+    .cal-reset-btn {
+      width: 100%;
+    }
+
+    .cal-reset-btn.is-active-filter {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
     /* Всплывающее уведомление (Toast) */
     .toast-banner {
       position: fixed;
@@ -938,6 +1179,13 @@
         <button id="theme-toggle-btn" type="button" class="icon-btn" title="Переключить тему">
           <span id="theme-icon"></span>
           <span id="theme-text">Тёмная</span>
+        </button>
+
+        <!-- Кнопка месячного календаря -->
+        <button id="open-calendar-btn" type="button" class="icon-btn" title="Календарь">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
         </button>
 
         <!-- Кнопка настроек -->
@@ -1000,9 +1248,14 @@
       <!-- 2. ПОЛОСКА АКТИВНОСТИ ЗА 14 ДНЕЙ -->
       <section class="card activity-card" aria-label="Активность за 14 дней">
         <div class="section-header-row">
-          <span class="section-label">Последние 14 дней</span>
+          <button id="activity-period-btn" type="button" class="section-label section-label-btn" title="Открыть месячный календарь">
+            <span id="activity-period-text">Последние 14 дней</span>
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
           <button id="reset-date-btn" type="button" class="filter-reset-pill hidden">
-            Сбросить дату ×
+            Сбросить фильтр ×
           </button>
         </div>
         <div id="days-strip" class="horizontal-scroll days-strip"></div>
@@ -1058,6 +1311,46 @@
         <div class="settings-group-title">Демо-данные</div>
         <div class="settings-group-desc">Вернуть стартовый набор примеров записей и тегов.</div>
         <button id="reset-demo-btn" type="button" class="btn-secondary" style="width: 100%;">Сбросить демо-данные</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО МЕСЯЧНОГО КАЛЕНДАРЯ (BOTTOM SHEET) -->
+  <div id="calendar-modal" class="bottom-sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="calendar-month-title">
+    <div class="bottom-sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="cal-header">
+        <h2 id="calendar-month-title" class="cal-month-title">Ноябрь 2026</h2>
+        <div class="cal-nav-actions">
+          <button id="cal-today-btn" type="button" class="cal-today-btn">Сегодня</button>
+          <button id="cal-prev-month-btn" type="button" class="cal-icon-btn" title="Предыдущий месяц" aria-label="Предыдущий месяц">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <button id="cal-next-month-btn" type="button" class="cal-icon-btn" title="Следующий месяц" aria-label="Следующий месяц">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+          <button id="close-calendar-btn" type="button" class="cal-icon-btn" title="Закрыть" aria-label="Закрыть">×</button>
+        </div>
+      </div>
+
+      <div class="cal-weekdays" aria-hidden="true">
+        <span class="cal-weekday">Пн</span>
+        <span class="cal-weekday">Вт</span>
+        <span class="cal-weekday">Ср</span>
+        <span class="cal-weekday">Чт</span>
+        <span class="cal-weekday">Пт</span>
+        <span class="cal-weekday">Сб</span>
+        <span class="cal-weekday">Вс</span>
+      </div>
+
+      <div id="calendar-grid" class="cal-grid"></div>
+
+      <div class="cal-footer">
+        <button id="cal-reset-filter-btn" type="button" class="btn-secondary cal-reset-btn">Все записи</button>
       </div>
     </div>
   </div>
@@ -1289,6 +1582,10 @@
         'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
         'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
       ];
+      const MONTHS_NOMINATIVE = [
+        'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+        'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+      ];
 
       function createInitialDemoEntries() {
         const now = new Date();
@@ -1321,6 +1618,7 @@
       // ========================================================================
       // 4. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
       // ========================================================================
+      const initialNow = new Date();
       const state = {
         entries: [],
         tags: [...DEFAULT_TAGS],
@@ -1328,6 +1626,8 @@
         selectedDate: null,   // 'YYYY-MM-DD'
         selectedTag: null,    // '#идеи'
         searchQuery: '',
+        calendarYear: initialNow.getFullYear(),
+        calendarMonth: initialNow.getMonth(),
         lastDeletedEntry: null,
         toastTimer: null
       };
@@ -1340,6 +1640,20 @@
         const m = String(dateObj.getMonth() + 1).padStart(2, '0');
         const d = String(dateObj.getDate()).padStart(2, '0');
         return `${y}-${m}-${d}`;
+      }
+
+      function parseDateKey(dateKey) {
+        const parts = String(dateKey).split('-').map(Number);
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function getEntryCountsByDate() {
+        const counts = new Map();
+        state.entries.forEach((entry) => {
+          const key = getDateKey(new Date(entry.createdAt));
+          counts.set(key, (counts.get(key) || 0) + 1);
+        });
+        return counts;
       }
 
       function formatTimeHHMM(isoString) {
@@ -1478,13 +1792,14 @@
       // ========================================================================
       // 7. ГОРИЗОНТАЛЬНЫЙ СКРОЛЛ КОЛЁСИКОМ И ПЕРЕТАСКИВАНИЕМ МЫШЬЮ
       // ========================================================================
-      function enableMouseHorizontalScroll(container) {
+      function enableMouseHorizontalScroll(container, options = {}) {
         if (!container) return;
+        const invertWheel = Boolean(options.invertWheel);
 
         container.addEventListener('wheel', (e) => {
           if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
             e.preventDefault();
-            container.scrollLeft += e.deltaY;
+            container.scrollLeft += invertWheel ? -e.deltaY : e.deltaY;
           }
         }, { passive: false });
 
@@ -1637,9 +1952,11 @@
         strip.innerHTML = html;
       }
 
-      function renderDaysStrip() {
+      function renderDaysStrip(options = {}) {
         const strip = document.getElementById('days-strip');
         const resetBtn = document.getElementById('reset-date-btn');
+        const periodTextEl = document.getElementById('activity-period-text');
+        const prevScrollLeft = strip.scrollLeft;
 
         if (state.selectedDate) {
           resetBtn.classList.remove('hidden');
@@ -1652,12 +1969,34 @@
         );
 
         const today = new Date();
+        today.setHours(0, 0, 0, 0);
         const todayKey = getDateKey(today);
+
+        let windowEnd = new Date(today);
+        if (state.selectedDate) {
+          const selDate = parseDateKey(state.selectedDate);
+          const diffDays = Math.round((today - selDate) / 86400000);
+          if (diffDays < 0 || diffDays >= 14) {
+            windowEnd = new Date(selDate);
+            windowEnd.setDate(selDate.getDate() + 6);
+            if (diffDays >= 14 && windowEnd > today) {
+              windowEnd = new Date(today);
+            }
+            if (periodTextEl) {
+              periodTextEl.textContent = `${MONTHS_NOMINATIVE[selDate.getMonth()]} ${selDate.getFullYear()}`;
+            }
+          } else if (periodTextEl) {
+            periodTextEl.textContent = 'Последние 14 дней';
+          }
+        } else if (periodTextEl) {
+          periodTextEl.textContent = 'Последние 14 дней';
+        }
+
         let html = '';
 
-        for (let i = 0; i < 14; i++) {
-          const d = new Date(today);
-          d.setDate(today.getDate() - i);
+        for (let i = 13; i >= 0; i--) {
+          const d = new Date(windowEnd);
+          d.setDate(windowEnd.getDate() - i);
           const key = getDateKey(d);
           const weekday = WEEKDAYS_SHORT[d.getDay()];
           const dayNum = d.getDate();
@@ -1679,6 +2018,97 @@
         }
 
         strip.innerHTML = html;
+
+        if (!strip.dataset.scrollInitialized || options.scrollToEnd) {
+          strip.dataset.scrollInitialized = '1';
+          strip.scrollLeft = strip.scrollWidth;
+          if (typeof requestAnimationFrame === 'function') {
+            requestAnimationFrame(() => {
+              strip.scrollLeft = strip.scrollWidth;
+            });
+          }
+        } else if (options.syncSelected && state.selectedDate && typeof strip.querySelector === 'function') {
+          const syncScroll = () => {
+            const targetPill = strip.querySelector(`[data-select-date="${state.selectedDate}"]`);
+            if (targetPill) {
+              const targetLeft = targetPill.offsetLeft - (strip.clientWidth - targetPill.offsetWidth) / 2;
+              strip.scrollLeft = Math.max(0, targetLeft);
+            }
+          };
+          syncScroll();
+          if (typeof requestAnimationFrame === 'function') {
+            requestAnimationFrame(syncScroll);
+          }
+        } else {
+          strip.scrollLeft = prevScrollLeft;
+        }
+      }
+
+      function renderMonthlyCalendar() {
+        const titleEl = document.getElementById('calendar-month-title');
+        const gridEl = document.getElementById('calendar-grid');
+        const resetFilterBtn = document.getElementById('cal-reset-filter-btn');
+        if (!titleEl || !gridEl) return;
+
+        titleEl.textContent = `${MONTHS_NOMINATIVE[state.calendarMonth]} ${state.calendarYear}`;
+
+        if (resetFilterBtn) {
+          if (state.selectedDate) {
+            resetFilterBtn.textContent = 'Сбросить фильтр · Все записи';
+            resetFilterBtn.classList.add('is-active-filter');
+          } else {
+            resetFilterBtn.textContent = 'Все записи';
+            resetFilterBtn.classList.remove('is-active-filter');
+          }
+        }
+
+        const countsByDate = getEntryCountsByDate();
+        const todayKey = getDateKey(new Date());
+        const firstDay = new Date(state.calendarYear, state.calendarMonth, 1);
+        const leadingEmpty = (firstDay.getDay() + 6) % 7;
+        const daysInMonth = new Date(state.calendarYear, state.calendarMonth + 1, 0).getDate();
+
+        let html = '';
+        for (let e = 0; e < leadingEmpty; e++) {
+          html += '<span class="cal-day-empty" aria-hidden="true"></span>';
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const d = new Date(state.calendarYear, state.calendarMonth, day);
+          const key = getDateKey(d);
+          const count = countsByDate.get(key) || 0;
+          const isToday = key === todayKey;
+          const isSelected = state.selectedDate === key;
+
+          const classes = ['cal-day-cell'];
+          if (count === 1) classes.push('has-entries-1');
+          else if (count >= 2 && count <= 3) classes.push('has-entries-2');
+          else if (count >= 4) classes.push('has-entries-3');
+          if (isToday) classes.push('is-today');
+          if (isSelected) classes.push('is-selected');
+
+          html += `
+            <button type="button" class="${classes.join(' ')}" data-cal-date="${key}">
+              <span class="cal-day-num">${day}</span>
+              ${count > 0 ? '<span class="cal-day-dot"></span>' : '<span class="cal-day-dot-spacer"></span>'}
+            </button>
+          `;
+        }
+
+        gridEl.innerHTML = html;
+      }
+
+      function openCalendarModal() {
+        const baseDate = state.selectedDate ? parseDateKey(state.selectedDate) : new Date();
+        state.calendarYear = baseDate.getFullYear();
+        state.calendarMonth = baseDate.getMonth();
+        renderMonthlyCalendar();
+        document.getElementById('calendar-modal').classList.remove('hidden');
+        triggerHaptic('light');
+      }
+
+      function closeCalendarModal() {
+        document.getElementById('calendar-modal').classList.add('hidden');
       }
 
       function renderActiveTagFilterRow() {
@@ -1878,7 +2308,7 @@
         const tagsStrip = document.getElementById('tags-strip');
         const daysStrip = document.getElementById('days-strip');
         enableMouseHorizontalScroll(tagsStrip);
-        enableMouseHorizontalScroll(daysStrip);
+        enableMouseHorizontalScroll(daysStrip, { invertWheel: true });
 
         // Переключение темы
         document.getElementById('theme-toggle-btn').addEventListener('click', () => {
@@ -1945,7 +2375,7 @@
         // Сброс даты
         document.getElementById('reset-date-btn').addEventListener('click', () => {
           state.selectedDate = null;
-          renderDaysStrip();
+          renderDaysStrip({ scrollToEnd: true });
           renderFeed();
           triggerHaptic('light');
         });
@@ -2013,6 +2443,7 @@
             searchInput.value = '';
             clearSearchBtn.classList.add('hidden');
             renderAll();
+            renderDaysStrip({ scrollToEnd: true });
             triggerHaptic('light');
             return;
           }
@@ -2059,6 +2490,70 @@
         settingsModal.addEventListener('click', (e) => {
           if (e.target === settingsModal) {
             settingsModal.classList.add('hidden');
+          }
+        });
+
+        // Месячный календарь (Bottom Sheet)
+        const calendarModal = document.getElementById('calendar-modal');
+        document.getElementById('open-calendar-btn').addEventListener('click', openCalendarModal);
+        document.getElementById('activity-period-btn').addEventListener('click', openCalendarModal);
+        document.getElementById('close-calendar-btn').addEventListener('click', closeCalendarModal);
+
+        calendarModal.addEventListener('click', (e) => {
+          if (e.target === calendarModal) {
+            closeCalendarModal();
+          }
+        });
+
+        document.getElementById('cal-prev-month-btn').addEventListener('click', () => {
+          state.calendarMonth -= 1;
+          if (state.calendarMonth < 0) {
+            state.calendarMonth = 11;
+            state.calendarYear -= 1;
+          }
+          renderMonthlyCalendar();
+          triggerHaptic('light');
+        });
+
+        document.getElementById('cal-next-month-btn').addEventListener('click', () => {
+          state.calendarMonth += 1;
+          if (state.calendarMonth > 11) {
+            state.calendarMonth = 0;
+            state.calendarYear += 1;
+          }
+          renderMonthlyCalendar();
+          triggerHaptic('light');
+        });
+
+        document.getElementById('cal-today-btn').addEventListener('click', () => {
+          const now = new Date();
+          state.calendarYear = now.getFullYear();
+          state.calendarMonth = now.getMonth();
+          renderMonthlyCalendar();
+          triggerHaptic('light');
+        });
+
+        document.getElementById('calendar-grid').addEventListener('click', (e) => {
+          const dayBtn = e.target.closest('[data-cal-date]');
+          if (!dayBtn) return;
+          state.selectedDate = dayBtn.getAttribute('data-cal-date');
+          closeCalendarModal();
+          renderDaysStrip({ syncSelected: true });
+          renderFeed();
+          triggerHaptic('light');
+        });
+
+        document.getElementById('cal-reset-filter-btn').addEventListener('click', () => {
+          state.selectedDate = null;
+          closeCalendarModal();
+          renderDaysStrip({ scrollToEnd: true });
+          renderFeed();
+          triggerHaptic('light');
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !calendarModal.classList.contains('hidden')) {
+            closeCalendarModal();
           }
         });
 
