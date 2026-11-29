@@ -770,7 +770,7 @@
     }
 
     /* ==========================================================================
-       7. МОДАЛЬНОЕ ОКНО НАСТРОЕК И ЭКРАН БЛОКИРОВКИ ПИН-КОДОМ
+       7. МОДАЛЬНОЕ ОКНО НАСТРОЕК
        ========================================================================== */
     .modal-backdrop {
       position: fixed;
@@ -830,29 +830,6 @@
       color: var(--text-muted);
     }
 
-    .pin-setup-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .pin-text-input {
-      flex: 1;
-      height: 38px;
-      padding: 0 12px;
-      border-radius: 10px;
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 0.35em;
-      text-align: center;
-    }
-
-    .pin-text-input:focus {
-      border-color: var(--accent);
-    }
-
     .btn-primary {
       height: 38px;
       padding: 0 14px;
@@ -900,141 +877,10 @@
       transform: scale(0.97);
     }
 
-    .btn-danger {
-      height: 38px;
-      padding: 0 12px;
-      border-radius: 10px;
-      background-color: var(--danger-soft);
-      color: var(--danger);
-      font-size: 13px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.1s ease;
-    }
-
-    .btn-danger:active {
-      transform: scale(0.97);
-    }
-
     .btn-grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-    }
-
-    /* Полноэкранный PIN-экран */
-    .lock-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background-color: var(--bg);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      gap: 22px;
-    }
-
-    .lock-badge {
-      width: 52px;
-      height: 52px;
-      border-radius: 16px;
-      background-color: var(--accent-soft);
-      color: var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .lock-info {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .lock-title {
-      font-size: 18px;
-      font-weight: 700;
-    }
-
-    .lock-subtitle {
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .pin-dots {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .pin-dot {
-      width: 13px;
-      height: 13px;
-      border-radius: 50%;
-      border: 2px solid var(--border-strong);
-      background-color: transparent;
-      transition: all 0.15s ease;
-    }
-
-    .pin-dot.is-filled {
-      border-color: var(--accent);
-      background-color: var(--accent);
-      transform: scale(1.1);
-    }
-
-    .pin-dots.is-error {
-      animation: shakePin 0.35s ease;
-    }
-
-    .pin-dots.is-error .pin-dot {
-      border-color: var(--danger);
-      background-color: var(--danger);
-    }
-
-    @keyframes shakePin {
-      0%, 100% { transform: translateX(0); }
-      20%, 60% { transform: translateX(-8px); }
-      40%, 80% { transform: translateX(8px); }
-    }
-
-    .keypad-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 72px);
-      gap: 12px;
-    }
-
-    .keypad-btn {
-      width: 72px;
-      height: 56px;
-      border-radius: 16px;
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 20px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background-color 0.12s ease, transform 0.1s ease;
-    }
-
-    .keypad-btn:hover {
-      background-color: var(--surface-2);
-    }
-
-    .keypad-btn:active {
-      transform: scale(0.92);
-      background-color: var(--accent-soft);
-    }
-
-    .keypad-btn.is-aux {
-      font-size: 13px;
-      color: var(--text-muted);
     }
 
     /* Всплывающее уведомление (Toast) */
@@ -1088,13 +934,6 @@
       </div>
 
       <div class="header-actions">
-        <!-- Быстрая блокировка (показывается, когда установлен ПИН) -->
-        <button id="quick-lock-btn" type="button" class="icon-btn hidden" title="Заблокировать дневник">
-          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
-        </button>
-
         <!-- Переключатель темы (Тёмная / Светлая) -->
         <button id="theme-toggle-btn" type="button" class="icon-btn" title="Переключить тему">
           <span id="theme-icon"></span>
@@ -1204,32 +1043,6 @@
         <button id="close-settings-btn" type="button" class="icon-btn" style="height: 32px; min-width: 32px; padding: 0;">×</button>
       </div>
 
-      <!-- Блок ПИН-кода -->
-      <div class="settings-group">
-        <div class="settings-group-title">Защита ПИН-кодом</div>
-        <div id="pin-status-desc" class="settings-group-desc">Установи 4-значный код для защиты личных записей при входе.</div>
-
-        <!-- Когда ПИН не задан -->
-        <div id="pin-create-controls" class="pin-setup-row">
-          <input
-            id="pin-setup-input"
-            class="pin-text-input"
-            type="password"
-            inputmode="numeric"
-            pattern="[0-9]*"
-            maxlength="4"
-            placeholder="••••"
-          />
-          <button id="save-pin-btn" type="button" class="btn-primary">Установить</button>
-        </div>
-
-        <!-- Когда ПИН уже задан -->
-        <div id="pin-active-controls" class="btn-grid-2 hidden">
-          <button id="lock-now-btn" type="button" class="btn-primary">Заблокировать сейчас</button>
-          <button id="remove-pin-btn" type="button" class="btn-danger">Удалить ПИН</button>
-        </div>
-      </div>
-
       <!-- Блок экспорта -->
       <div class="settings-group">
         <div class="settings-group-title">Резервная копия</div>
@@ -1246,42 +1059,6 @@
         <div class="settings-group-desc">Вернуть стартовый набор примеров записей и тегов.</div>
         <button id="reset-demo-btn" type="button" class="btn-secondary" style="width: 100%;">Сбросить демо-данные</button>
       </div>
-    </div>
-  </div>
-
-  <!-- ПОЛНОЭКРАННЫЙ ЭКРАН БЛОКИРОВКИ ПИН-КОДОМ -->
-  <div id="lock-screen" class="lock-screen hidden" role="dialog" aria-modal="true">
-    <div class="lock-badge">
-      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-      </svg>
-    </div>
-
-    <div class="lock-info">
-      <div class="lock-title">Дневник заблокирован</div>
-      <div id="lock-hint" class="lock-subtitle">Введи 4-значный ПИН-код</div>
-    </div>
-
-    <div id="pin-dots" class="pin-dots">
-      <span class="pin-dot"></span>
-      <span class="pin-dot"></span>
-      <span class="pin-dot"></span>
-      <span class="pin-dot"></span>
-    </div>
-
-    <div id="pin-keypad" class="keypad-grid">
-      <button type="button" class="keypad-btn" data-key="1">1</button>
-      <button type="button" class="keypad-btn" data-key="2">2</button>
-      <button type="button" class="keypad-btn" data-key="3">3</button>
-      <button type="button" class="keypad-btn" data-key="4">4</button>
-      <button type="button" class="keypad-btn" data-key="5">5</button>
-      <button type="button" class="keypad-btn" data-key="6">6</button>
-      <button type="button" class="keypad-btn" data-key="7">7</button>
-      <button type="button" class="keypad-btn" data-key="8">8</button>
-      <button type="button" class="keypad-btn" data-key="9">9</button>
-      <button type="button" class="keypad-btn is-aux" data-key="clear">Сброс</button>
-      <button type="button" class="keypad-btn" data-key="0">0</button>
-      <button type="button" class="keypad-btn is-aux" data-key="back">⌫</button>
     </div>
   </div>
 
@@ -1548,8 +1325,6 @@
         entries: [],
         tags: [...DEFAULT_TAGS],
         theme: 'dark',
-        pin: null,
-        pinBuffer: '',
         selectedDate: null,   // 'YYYY-MM-DD'
         selectedTag: null,    // '#идеи'
         searchQuery: '',
@@ -1799,8 +1574,7 @@
       function buildMetaPayload() {
         const meta = {
           theme: state.theme,
-          tags: [...state.tags],
-          pin: state.pin
+          tags: [...state.tags]
         };
         let json = JSON.stringify(meta);
         while (getUtf8ByteLength(json) > MAX_KEY_BYTES && meta.tags.length > 0) {
@@ -2098,81 +1872,7 @@
       }
 
       // ========================================================================
-      // 11. ПИН-КОД И НАСТРОЙКИ
-      // ========================================================================
-      function syncPinSettingsUI() {
-        const createBox = document.getElementById('pin-create-controls');
-        const activeBox = document.getElementById('pin-active-controls');
-        const desc = document.getElementById('pin-status-desc');
-        const headerLockBtn = document.getElementById('quick-lock-btn');
-
-        if (state.pin) {
-          createBox.classList.add('hidden');
-          activeBox.classList.remove('hidden');
-          headerLockBtn.classList.remove('hidden');
-          desc.textContent = 'ПИН-код установлен. Можно заблокировать экран в любой момент.';
-        } else {
-          createBox.classList.remove('hidden');
-          activeBox.classList.add('hidden');
-          headerLockBtn.classList.add('hidden');
-          desc.textContent = 'Установи 4-значный код для защиты личных записей при входе.';
-        }
-      }
-
-      function updateLockDots(isError) {
-        const dotsWrap = document.getElementById('pin-dots');
-        const dots = dotsWrap.querySelectorAll('.pin-dot');
-        dots.forEach((dot, idx) => {
-          dot.classList.toggle('is-filled', idx < state.pinBuffer.length);
-        });
-
-        if (isError) {
-          dotsWrap.classList.remove('is-error');
-          void dotsWrap.offsetWidth;
-          dotsWrap.classList.add('is-error');
-        } else {
-          dotsWrap.classList.remove('is-error');
-        }
-      }
-
-      function lockJournal() {
-        if (!state.pin) return;
-        state.pinBuffer = '';
-        updateLockDots(false);
-        document.getElementById('lock-hint').textContent = 'Введи 4-значный ПИН-код';
-        document.getElementById('settings-modal').classList.add('hidden');
-        document.getElementById('lock-screen').classList.remove('hidden');
-        triggerHaptic('light');
-      }
-
-      function handlePinDigit(digit) {
-        if (state.pinBuffer.length >= 4) return;
-        state.pinBuffer += digit;
-        updateLockDots(false);
-        triggerHaptic('light');
-
-        if (state.pinBuffer.length === 4) {
-          if (state.pinBuffer === state.pin) {
-            setTimeout(() => {
-              document.getElementById('lock-screen').classList.add('hidden');
-              state.pinBuffer = '';
-              updateLockDots(false);
-              triggerHaptic('success');
-            }, 120);
-          } else {
-            triggerHaptic('error');
-            document.getElementById('lock-hint').textContent = 'Неверный код, попробуй снова';
-            updateLockDots(true);
-            setTimeout(() => {
-              state.pinBuffer = '';
-              updateLockDots(false);
-            }, 420);
-          }
-        }
-      }
-
-      // ========================================================================
-      // 12. ПРИВЯЗКА СОБЫТИЙ И ИНИЦИАЛИЗАЦИЯ
+      // 11. ПРИВЯЗКА СОБЫТИЙ И ИНИЦИАЛИЗАЦИЯ
       // ========================================================================
       function bindEvents() {
         const tagsStrip = document.getElementById('tags-strip');
@@ -2348,7 +2048,6 @@
         // Настройки: открытие / закрытие
         const settingsModal = document.getElementById('settings-modal');
         document.getElementById('open-settings-btn').addEventListener('click', () => {
-          syncPinSettingsUI();
           settingsModal.classList.remove('hidden');
           triggerHaptic('light');
         });
@@ -2360,68 +2059,6 @@
         settingsModal.addEventListener('click', (e) => {
           if (e.target === settingsModal) {
             settingsModal.classList.add('hidden');
-          }
-        });
-
-        // ПИН-код в настройках
-        const pinSetupInput = document.getElementById('pin-setup-input');
-        pinSetupInput.addEventListener('input', () => {
-          pinSetupInput.value = pinSetupInput.value.replace(/\D/g, '').slice(0, 4);
-        });
-
-        document.getElementById('save-pin-btn').addEventListener('click', () => {
-          const val = pinSetupInput.value.trim();
-          if (!/^\d{4}$/.test(val)) {
-            triggerHaptic('error');
-            showToast('Введи ровно 4 цифры');
-            pinSetupInput.focus();
-            return;
-          }
-          state.pin = val;
-          saveMeta();
-          pinSetupInput.value = '';
-          syncPinSettingsUI();
-          triggerHaptic('success');
-          showToast('ПИН-код установлен');
-        });
-
-        document.getElementById('lock-now-btn').addEventListener('click', lockJournal);
-        document.getElementById('quick-lock-btn').addEventListener('click', lockJournal);
-
-        document.getElementById('remove-pin-btn').addEventListener('click', () => {
-          state.pin = null;
-          saveMeta();
-          syncPinSettingsUI();
-          triggerHaptic('light');
-          showToast('ПИН-код удалён');
-        });
-
-        // Клавиатура разблокировки ПИН-кода
-        document.getElementById('pin-keypad').addEventListener('click', (e) => {
-          const btn = e.target.closest('[data-key]');
-          if (!btn) return;
-          const key = btn.getAttribute('data-key');
-          if (key === 'clear') {
-            state.pinBuffer = '';
-            updateLockDots(false);
-            triggerHaptic('light');
-          } else if (key === 'back') {
-            state.pinBuffer = state.pinBuffer.slice(0, -1);
-            updateLockDots(false);
-            triggerHaptic('light');
-          } else {
-            handlePinDigit(key);
-          }
-        });
-
-        window.addEventListener('keydown', (e) => {
-          const lockScreen = document.getElementById('lock-screen');
-          if (lockScreen.classList.contains('hidden')) return;
-          if (/^\d$/.test(e.key)) {
-            handlePinDigit(e.key);
-          } else if (e.key === 'Backspace') {
-            state.pinBuffer = state.pinBuffer.slice(0, -1);
-            updateLockDots(false);
           }
         });
 
@@ -2507,9 +2144,6 @@
                   if (Array.isArray(meta.tags) && meta.tags.length > 0) {
                     state.tags = meta.tags;
                   }
-                  if (typeof meta.pin === 'string' && /^\d{4}$/.test(meta.pin)) {
-                    state.pin = meta.pin;
-                  }
                 }
               } catch (e) {}
             }
@@ -2534,10 +2168,6 @@
         }
 
         applyTheme(state.theme);
-        syncPinSettingsUI();
-        if (state.pin) {
-          lockJournal();
-        }
         renderAll();
       }
 
