@@ -118,8 +118,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 16px;
+      gap: 8px;
+      padding: 12px 14px;
       background-color: var(--header-bg);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
@@ -129,8 +129,10 @@
     .header-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex: 1;
       min-width: 0;
+      overflow: hidden;
     }
 
     .app-logo {
@@ -148,26 +150,32 @@
     .header-title-wrap {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex: 1;
       min-width: 0;
+      overflow: hidden;
     }
 
     .header-title {
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 700;
       letter-spacing: -0.02em;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .counter-badge {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
       background-color: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text-muted);
       white-space: nowrap;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .header-actions {
@@ -189,9 +197,16 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      flex-shrink: 0;
       font-size: 12px;
       font-weight: 600;
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    @media (max-width: 355px) {
+      #theme-text {
+        display: none;
+      }
     }
 
     .icon-btn:hover {
@@ -899,10 +914,107 @@
       transform: scale(0.97);
     }
 
+    .btn-danger {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background-color: var(--danger-soft);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-danger:active {
+      transform: scale(0.97);
+    }
+
+    .reset-confirm-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .reset-confirm-text {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--danger);
+    }
+
     .btn-grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
+    }
+
+    /* Обучение (Onboarding) */
+    .onb-panel {
+      gap: 14px;
+    }
+
+    .onb-step-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+
+    .onb-body {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 4px 0;
+    }
+
+    .onb-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .onb-title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .onb-desc {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .onb-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .onb-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background-color: var(--border-strong);
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+
+    .onb-dot.is-active {
+      width: 18px;
+      background-color: var(--accent);
     }
 
     /* ==========================================================================
@@ -1306,11 +1418,48 @@
         </div>
       </div>
 
-      <!-- Сброс демо-данных -->
+      <!-- Обучение -->
       <div class="settings-group">
-        <div class="settings-group-title">Демо-данные</div>
-        <div class="settings-group-desc">Вернуть стартовый набор примеров записей и тегов.</div>
-        <button id="reset-demo-btn" type="button" class="btn-secondary" style="width: 100%;">Сбросить демо-данные</button>
+        <div class="settings-group-title">Знакомство с приложением</div>
+        <div class="settings-group-desc">Краткий гид по тегам, поиску, календарю и экспорту.</div>
+        <button id="show-onboarding-btn" type="button" class="btn-secondary" style="width: 100%;">Показать обучение</button>
+      </div>
+
+      <!-- Управление данными (Опасная зона) -->
+      <div class="settings-group">
+        <div class="settings-group-title">Управление данными</div>
+        <div class="settings-group-desc">Безвозвратно удалить все записи из облака и браузера.</div>
+        <button id="reset-all-btn" type="button" class="btn-danger" style="width: 100%;">Сбросить все данные</button>
+        <div id="reset-confirm-box" class="reset-confirm-box hidden">
+          <div class="reset-confirm-text">Точно удалить все записи?</div>
+          <div class="btn-grid-2">
+            <button id="reset-confirm-yes-btn" type="button" class="btn-danger">Да, удалить</button>
+            <button id="reset-confirm-cancel-btn" type="button" class="btn-secondary">Отмена</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО ПОШАГОВОГО ОБУЧЕНИЯ (ONBOARDING) -->
+  <div id="onboarding-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
+    <div class="modal-panel onb-panel">
+      <div class="modal-header">
+        <span id="onboarding-step-label" class="onb-step-label">Шаг 1 из 4</span>
+        <button id="close-onboarding-btn" type="button" class="icon-btn" style="height: 32px; min-width: 32px; padding: 0;" title="Закрыть">×</button>
+      </div>
+
+      <div class="onb-body">
+        <div id="onboarding-icon" class="onb-icon" aria-hidden="true"></div>
+        <h2 id="onboarding-title" class="onb-title"></h2>
+        <p id="onboarding-desc" class="onb-desc"></p>
+      </div>
+
+      <div id="onboarding-dots" class="onb-dots" aria-hidden="true"></div>
+
+      <div class="btn-grid-2">
+        <button id="onboarding-prev-btn" type="button" class="btn-secondary">Пропустить</button>
+        <button id="onboarding-next-btn" type="button" class="btn-primary">Далее</button>
       </div>
     </div>
   </div>
@@ -1369,10 +1518,15 @@
       // 1. ХРАНИЛИЩЕ TELEGRAM CLOUDSTORAGE С ФОЛБЭКОМ НА LOCALSTORAGE
       // ========================================================================
       const META_KEY = 'diary_meta';
+      const ONBOARDING_KEY = 'diary_onboarding_done';
       const ENTRY_KEY_PREFIX = 'e_';
       const MAX_KEY_BYTES = 4096;
       const CLOUD_TIMEOUT_MS = 4000;
       const memoryFallback = {};
+
+      function isKnownStorageKey(key) {
+        return key === META_KEY || key === ONBOARDING_KEY || key.startsWith(ENTRY_KEY_PREFIX);
+      }
 
       function getUtf8ByteLength(str) {
         if (typeof TextEncoder !== 'undefined') {
@@ -1407,13 +1561,13 @@
       const LocalStorageAdapter = {
         async getKeys() {
           const keys = new Set(
-            Object.keys(memoryFallback).filter((k) => k === META_KEY || k.startsWith(ENTRY_KEY_PREFIX))
+            Object.keys(memoryFallback).filter(isKnownStorageKey)
           );
           try {
             if (typeof window !== 'undefined' && window.localStorage) {
               for (let i = 0; i < window.localStorage.length; i++) {
                 const k = window.localStorage.key(i);
-                if (k && (k === META_KEY || k.startsWith(ENTRY_KEY_PREFIX))) {
+                if (k && isKnownStorageKey(k)) {
                   keys.add(k);
                 }
               }
@@ -1573,7 +1727,7 @@
       }
 
       // ========================================================================
-      // 3. КОНСТАНТЫ И ДЕМО-ДАННЫЕ
+      // 3. КОНСТАНТЫ И ШАГИ ОБУЧЕНИЯ
       // ========================================================================
 
       const DEFAULT_TAGS = ['#мысли', '#идеи', '#учёба', '#проект', '#спорт'];
@@ -1587,33 +1741,28 @@
         'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
       ];
 
-      function createInitialDemoEntries() {
-        const now = new Date();
-        const atDaysAgo = (daysAgo, hours, minutes) => {
-          const d = new Date(now);
-          d.setDate(d.getDate() - daysAgo);
-          d.setHours(hours, minutes, 0, 0);
-          return d.toISOString();
-        };
-
-        return [
-          {
-            id: 'demo-today-1',
-            text: 'Запустил обновлённый интерфейс дневника: теперь ничто не отвлекает от текста, а нужный #тег можно добавить в одно касание или создать свой прямо в строке ввода. #проект #идеи',
-            createdAt: atDaysAgo(0, 18, 40)
-          },
-          {
-            id: 'demo-yesterday-1',
-            text: 'После вечерней тренировки голова ощутимо чище. Зафиксировал план задач на неделю и отложил телефон за час до сна. #спорт #мысли',
-            createdAt: atDaysAgo(1, 21, 15)
-          },
-          {
-            id: 'demo-2days-1',
-            text: 'Разобрал конспекты по архитектуре веб-приложений и выписал пару идей для следующего пет-проекта в Telegram Mini Apps. #учёба #проект',
-            createdAt: atDaysAgo(2, 16, 20)
-          }
-        ];
-      }
+      const ONBOARDING_STEPS = [
+        {
+          title: 'Быстрая запись мыслей',
+          desc: 'Пиши заметки и идеи в карточке сверху. Выбирай готовые #теги в ленте под полем ввода или добавляй свои одной кнопкой.',
+          icon: '<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>'
+        },
+        {
+          title: 'Фильтрация по тегам и поиск',
+          desc: 'Нажимай на любой #тег прямо в тексте записи или используй живой поиск, чтобы мгновенно отфильтровать нужные заметки.',
+          icon: '<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" /></svg>'
+        },
+        {
+          title: 'Лента дней и календарь',
+          desc: 'Листай последние 14 дней в полоске активности или открывай полный месячный календарь в шапке для перехода к любой дате.',
+          icon: '<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>'
+        },
+        {
+          title: 'Темы и резервная копия',
+          desc: 'Переключай тёмную и светлую тему в шапке, а в настройках выгружай весь дневник в .TXT или .JSON. Записи сохраняются в облаке Telegram.',
+          icon: '<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>'
+        }
+      ];
 
       // ========================================================================
       // 4. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
@@ -1628,6 +1777,7 @@
         searchQuery: '',
         calendarYear: initialNow.getFullYear(),
         calendarMonth: initialNow.getMonth(),
+        onboardingStep: 0,
         lastDeletedEntry: null,
         toastTimer: null
       };
@@ -2111,6 +2261,48 @@
         document.getElementById('calendar-modal').classList.add('hidden');
       }
 
+      function markOnboardingDone() {
+        return Promise.all([
+          DiaryStorage.setItem(ONBOARDING_KEY, '1').catch(() => {}),
+          LocalStorageAdapter.setItem(ONBOARDING_KEY, '1').catch(() => {})
+        ]);
+      }
+
+      function renderOnboardingStep() {
+        const total = ONBOARDING_STEPS.length;
+        const step = Math.max(0, Math.min(state.onboardingStep, total - 1));
+        state.onboardingStep = step;
+        const data = ONBOARDING_STEPS[step];
+
+        document.getElementById('onboarding-step-label').textContent = `Шаг ${step + 1} из ${total}`;
+        document.getElementById('onboarding-icon').innerHTML = data.icon;
+        document.getElementById('onboarding-title').textContent = data.title;
+        document.getElementById('onboarding-desc').textContent = data.desc;
+
+        const dotsEl = document.getElementById('onboarding-dots');
+        dotsEl.innerHTML = ONBOARDING_STEPS.map((_, idx) =>
+          `<span class="onb-dot ${idx === step ? 'is-active' : ''}"></span>`
+        ).join('');
+
+        const prevBtn = document.getElementById('onboarding-prev-btn');
+        const nextBtn = document.getElementById('onboarding-next-btn');
+        prevBtn.textContent = step === 0 ? 'Пропустить' : 'Назад';
+        nextBtn.textContent = step === total - 1 ? 'Понятно' : 'Далее';
+      }
+
+      function openOnboardingModal(startStep = 0) {
+        state.onboardingStep = startStep;
+        renderOnboardingStep();
+        document.getElementById('onboarding-modal').classList.remove('hidden');
+      }
+
+      function closeOnboardingModal(markDone = true) {
+        document.getElementById('onboarding-modal').classList.add('hidden');
+        if (markDone) {
+          markOnboardingDone();
+        }
+      }
+
       function renderActiveTagFilterRow() {
         const row = document.getElementById('active-tag-filter-row');
         if (!state.selectedTag) {
@@ -2478,18 +2670,71 @@
 
         // Настройки: открытие / закрытие
         const settingsModal = document.getElementById('settings-modal');
+        const resetAllBtn = document.getElementById('reset-all-btn');
+        const resetConfirmBox = document.getElementById('reset-confirm-box');
+
+        function resetConfirmUI() {
+          resetConfirmBox.classList.add('hidden');
+          resetAllBtn.classList.remove('hidden');
+        }
+
         document.getElementById('open-settings-btn').addEventListener('click', () => {
+          resetConfirmUI();
           settingsModal.classList.remove('hidden');
           triggerHaptic('light');
         });
 
         document.getElementById('close-settings-btn').addEventListener('click', () => {
+          resetConfirmUI();
           settingsModal.classList.add('hidden');
         });
 
         settingsModal.addEventListener('click', (e) => {
           if (e.target === settingsModal) {
+            resetConfirmUI();
             settingsModal.classList.add('hidden');
+          }
+        });
+
+        // Обучение (Onboarding)
+        const onboardingModal = document.getElementById('onboarding-modal');
+        document.getElementById('show-onboarding-btn').addEventListener('click', () => {
+          resetConfirmUI();
+          settingsModal.classList.add('hidden');
+          openOnboardingModal(0);
+          triggerHaptic('light');
+        });
+
+        document.getElementById('onboarding-prev-btn').addEventListener('click', () => {
+          if (state.onboardingStep === 0) {
+            closeOnboardingModal(true);
+            triggerHaptic('light');
+          } else {
+            state.onboardingStep -= 1;
+            renderOnboardingStep();
+            triggerHaptic('light');
+          }
+        });
+
+        document.getElementById('onboarding-next-btn').addEventListener('click', () => {
+          if (state.onboardingStep >= ONBOARDING_STEPS.length - 1) {
+            closeOnboardingModal(true);
+            triggerHaptic('success');
+          } else {
+            state.onboardingStep += 1;
+            renderOnboardingStep();
+            triggerHaptic('light');
+          }
+        });
+
+        document.getElementById('close-onboarding-btn').addEventListener('click', () => {
+          closeOnboardingModal(true);
+          triggerHaptic('light');
+        });
+
+        onboardingModal.addEventListener('click', (e) => {
+          if (e.target === onboardingModal) {
+            closeOnboardingModal(true);
           }
         });
 
@@ -2552,8 +2797,15 @@
         });
 
         window.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && !calendarModal.classList.contains('hidden')) {
-            closeCalendarModal();
+          if (e.key === 'Escape') {
+            if (!calendarModal.classList.contains('hidden')) {
+              closeCalendarModal();
+            } else if (!onboardingModal.classList.contains('hidden')) {
+              closeOnboardingModal(true);
+            } else if (!settingsModal.classList.contains('hidden')) {
+              resetConfirmUI();
+              settingsModal.classList.add('hidden');
+            }
           }
         });
 
@@ -2577,25 +2829,69 @@
           downloadBlobFile(payload, `diary_${getDateKey(new Date())}.json`, 'application/json;charset=utf-8');
         });
 
-        // Сброс демо-данных
-        document.getElementById('reset-demo-btn').addEventListener('click', async () => {
-          const oldIds = state.entries.map((item) => item.id);
-          state.entries = createInitialDemoEntries();
-          state.tags = [...DEFAULT_TAGS];
+        // Полный сброс всех записей с подтверждением
+        async function performResetAllData() {
+          const [cloudKeys, localKeys] = await Promise.all([
+            DiaryStorage.getKeys().catch(() => []),
+            LocalStorageAdapter.getKeys().catch(() => [])
+          ]);
+          const entryKeysToDelete = new Set(
+            [...cloudKeys, ...localKeys].filter((k) => k.startsWith(ENTRY_KEY_PREFIX))
+          );
+          state.entries.forEach((item) => entryKeysToDelete.add(ENTRY_KEY_PREFIX + item.id));
+
+          state.entries = [];
           state.selectedDate = null;
           state.selectedTag = null;
           state.searchQuery = '';
+          state.lastDeletedEntry = null;
           searchInput.value = '';
           clearSearchBtn.classList.add('hidden');
-          renderAll();
+          document.getElementById('toast-banner').classList.add('hidden');
+
+          resetConfirmUI();
           settingsModal.classList.add('hidden');
-          triggerHaptic('success');
-          showToast('Демо-данные восстановлены');
+          renderAll();
+          renderDaysStrip({ scrollToEnd: true });
+          triggerHaptic('warning');
+          showToast('Все записи удалены');
+
           await Promise.all([
-            ...oldIds.map((id) => removeEntry(id)),
-            saveMeta(),
-            ...state.entries.map((entry) => saveEntry(entry).catch(() => {}))
+            ...[...entryKeysToDelete].map((key) => DiaryStorage.removeItem(key).catch(() => {})),
+            ...[...entryKeysToDelete].map((key) => LocalStorageAdapter.removeItem(key).catch(() => {}))
           ]);
+        }
+
+        resetAllBtn.addEventListener('click', () => {
+          const tg = getTgApp();
+          const canShowConfirm = isTelegramMiniApp() &&
+            tg &&
+            typeof tg.showConfirm === 'function' &&
+            (typeof tg.isVersionAtLeast !== 'function' || tg.isVersionAtLeast('6.2'));
+
+          if (canShowConfirm) {
+            try {
+              tg.showConfirm('Точно удалить все записи? Это действие нельзя отменить.', (confirmed) => {
+                if (confirmed) {
+                  performResetAllData();
+                }
+              });
+              return;
+            } catch (e) {}
+          }
+
+          resetAllBtn.classList.add('hidden');
+          resetConfirmBox.classList.remove('hidden');
+          triggerHaptic('light');
+        });
+
+        document.getElementById('reset-confirm-yes-btn').addEventListener('click', () => {
+          performResetAllData();
+        });
+
+        document.getElementById('reset-confirm-cancel-btn').addEventListener('click', () => {
+          resetConfirmUI();
+          triggerHaptic('light');
         });
       }
 
@@ -2608,26 +2904,34 @@
         applyTheme('dark');
         bindEvents();
 
+        let onboardingDone = false;
+
         try {
-          const allKeys = await DiaryStorage.getKeys();
+          const [allKeys, localOnboarding] = await Promise.all([
+            DiaryStorage.getKeys(),
+            LocalStorageAdapter.getItems([ONBOARDING_KEY])
+          ]);
+
+          if (localOnboarding && localOnboarding[ONBOARDING_KEY] === '1') {
+            onboardingDone = true;
+          }
+
           const hasMeta = allKeys.includes(META_KEY);
+          const hasOnboardingKey = allKeys.includes(ONBOARDING_KEY);
           const entryKeys = allKeys.filter((k) => k.startsWith(ENTRY_KEY_PREFIX));
           const keysToFetch = [];
           if (hasMeta) keysToFetch.push(META_KEY);
+          if (hasOnboardingKey) keysToFetch.push(ONBOARDING_KEY);
           keysToFetch.push(...entryKeys);
 
           if (keysToFetch.length === 0) {
-            if (isTelegramMiniApp()) {
-              state.entries = [];
-            } else {
-              state.entries = createInitialDemoEntries();
-              await Promise.all([
-                saveMeta(),
-                ...state.entries.map((entry) => saveEntry(entry).catch(() => {}))
-              ]);
-            }
+            state.entries = [];
           } else {
             const items = await DiaryStorage.getItems(keysToFetch);
+
+            if (items[ONBOARDING_KEY] === '1') {
+              onboardingDone = true;
+            }
 
             if (hasMeta && items[META_KEY]) {
               try {
@@ -2659,11 +2963,15 @@
             state.entries = loadedEntries;
           }
         } catch (e) {
-          state.entries = isTelegramMiniApp() ? [] : createInitialDemoEntries();
+          state.entries = [];
         }
 
         applyTheme(state.theme);
         renderAll();
+
+        if (!onboardingDone) {
+          openOnboardingModal(0);
+        }
       }
 
       if (document.readyState === 'loading') {
